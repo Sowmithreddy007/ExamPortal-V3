@@ -1,0 +1,10 @@
+Order Deny,Allow
+Deny from all
+<FilesMatch "\.json$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+# Actually, we might want to DENY direct access to buffer files but ALLOW access to rankings?
+# The prompt said "Ensure all new file directories have the correct .htaccess protection to prevent public access."
+# "Frontend Retrieval: ... fetch the data from the static JSON files ... ensure the server only serves a flat file"
+# So rankings MUST be accessible. Buffer files MUST NOT.
