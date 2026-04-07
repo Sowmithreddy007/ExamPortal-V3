@@ -10,13 +10,22 @@ class RankingService
         // No connection needed for file-based system
     }
 
+    private function leaderboardFilePath($exam_id, $batch, $year, $schedule_id = 0)
+    {
+        $schedule_id = intval($schedule_id);
+        if ($schedule_id > 0) {
+            return __DIR__ . "/storage/rankings/leaderboard_{$exam_id}_{$schedule_id}_{$batch}_{$year}.json";
+        }
+        return __DIR__ . "/storage/rankings/leaderboard_{$exam_id}_{$batch}_{$year}.json";
+    }
+
     /**
      * Get a single student's rank and percentile from the static JSON file
      */
-    public function getStudentStats($exam_id, $user_id, $batch, $year)
+    public function getStudentStats($exam_id, $user_id, $batch, $year, $schedule_id = 0)
     {
         // Look for the leaderboard file
-        $file = __DIR__ . "/storage/rankings/leaderboard_{$exam_id}_{$batch}_{$year}.json";
+        $file = $this->leaderboardFilePath($exam_id, $batch, $year, $schedule_id);
 
         if (!file_exists($file)) {
             return ['rank' => 'Pending', 'percentile' => 'Pending', 'total' => 0];
@@ -62,9 +71,9 @@ class RankingService
     /**
      * Get leaderboard for Admin/Trainer View
      */
-    public function getLeaderboard($exam_id, $batch, $year, $page = 1, $per_page = 50)
+    public function getLeaderboard($exam_id, $batch, $year, $page = 1, $per_page = 50, $schedule_id = 0)
     {
-        $file = __DIR__ . "/storage/rankings/leaderboard_{$exam_id}_{$batch}_{$year}.json";
+        $file = $this->leaderboardFilePath($exam_id, $batch, $year, $schedule_id);
 
         if (!file_exists($file)) {
             return [];
@@ -85,9 +94,9 @@ class RankingService
     /**
      * Get Top N for Student View
      */
-    public function getTopN($exam_id, $batch, $year, $n = 5)
+    public function getTopN($exam_id, $batch, $year, $n = 5, $schedule_id = 0)
     {
-        $file = __DIR__ . "/storage/rankings/leaderboard_{$exam_id}_{$batch}_{$year}.json";
+        $file = $this->leaderboardFilePath($exam_id, $batch, $year, $schedule_id);
 
         if (!file_exists($file)) {
             return [];
@@ -137,6 +146,7 @@ class RankingService
 
                 $user_id = $data['user_id'];
                 $exam_id = $data['exam_id'];
+                $schedule_id = intval($data['schedule_id'] ?? 0);
                 $score = $data['score'];
                 $total_questions = $data['total_questions'];
                 $time_taken = $data['time_taken'];
@@ -148,16 +158,17 @@ class RankingService
                 $category = $data['category'] ?? null;
 
                 // Insert result with category so downstream reporting can split by category.
-                $stmt = $conn->prepare("INSERT INTO ExamPortal_exam_results (user_id, exam_id, exam_name, category, score, total_questions, time_taken) VALUES (?, ?, ?, ?, ?, ?, ?)");
-                $stmt->bind_param("iissiii", $user_id, $exam_id, $exam_name, $category, $score, $total_questions, $time_taken);
+                $stmt = $conn->prepare("INSERT INTO ExamPortal_exam_results (user_id, exam_id, schedule_id, exam_name, category, score, total_questions, time_taken) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                $stmt->bind_param("iiissiii", $user_id, $exam_id, $schedule_id, $exam_name, $category, $score, $total_questions, $time_taken);
                 $stmt->execute();
                 $stmt->close();
 
                 $batch = $data['batch'] ?? 'A';
                 $year = $data['year'] ?? date('Y');
-                $key = "{$exam_id}_{$batch}_{$year}";
+                $key = "{$exam_id}_{$schedule_id}_{$batch}_{$year}";
                 $updated_exams[$key] = [
                     'exam_id' => $exam_id,
+                    'schedule_id' => $schedule_id,
                     'exam_name' => $exam_name,
                     'batch' => $batch,
                     'year' => $year
@@ -171,6 +182,7 @@ class RankingService
         // 2. Generate Leaderboards
         foreach ($updated_exams as $meta) {
             $exam_id = $meta['exam_id'];
+            $schedule_id = intval($meta['schedule_id'] ?? 0);
             $batch = $meta['batch'];
             $year = $meta['year'];
 
@@ -178,10 +190,15 @@ class RankingService
                     FROM ExamPortal_exam_results r
                     JOIN ExamPortal_engine_user u ON r.user_id = u.id
                     WHERE u.batch = ? AND u.year = ? AND r.exam_id = ?
+                    AND (
+                        (? > 0 AND r.schedule_id = ?)
+                        OR
+                        (? = 0 AND (r.schedule_id IS NULL OR r.schedule_id = 0))
+                    )
                     ORDER BY r.score DESC, r.time_taken ASC";
 
             $stmt = $conn->prepare($sql);
-            $stmt->bind_param("sii", $batch, $year, $exam_id);
+            $stmt->bind_param("siiiii", $batch, $year, $exam_id, $schedule_id, $schedule_id, $schedule_id);
             $stmt->execute();
             $result = $stmt->get_result();
 
@@ -199,8 +216,36 @@ class RankingService
             }
             $stmt->close();
 
-            $filename = "leaderboard_{$exam_id}_{$batch}_{$year}.json";
-            file_put_contents($rankings_dir . $filename, json_encode($leaderboard));
+            $targetPath = $this->leaderboardFilePath($exam_id, $batch, $year, $schedule_id);
+            file_put_contents($targetPath, json_encode($leaderboard));
+
+            // Backward-compatible aggregate leaderboard (all schedules of same exam).
+            $aggregateSql = "SELECT u.id as user_id, u.username, r.score, r.time_taken, r.total_questions, (r.score + (1 - (r.time_taken / (r.total_questions * 60)))) as composite_score
+                             FROM ExamPortal_exam_results r
+                             JOIN ExamPortal_engine_user u ON r.user_id = u.id
+                             WHERE u.batch = ? AND u.year = ? AND r.exam_id = ?
+                             ORDER BY r.score DESC, r.time_taken ASC";
+            $aggStmt = $conn->prepare($aggregateSql);
+            $aggStmt->bind_param("sii", $batch, $year, $exam_id);
+            $aggStmt->execute();
+            $aggResult = $aggStmt->get_result();
+
+            $aggregateBoard = [];
+            $aggregateRank = 1;
+            while ($aggRow = $aggResult->fetch_assoc()) {
+                $aggregateBoard[] = [
+                    'rank' => $aggregateRank++,
+                    'user_id' => $aggRow['user_id'],
+                    'username' => $aggRow['username'],
+                    'score_actual' => $aggRow['score'],
+                    'time_taken' => $aggRow['time_taken'],
+                    'score_composite' => number_format($aggRow['composite_score'], 4)
+                ];
+            }
+            $aggStmt->close();
+
+            $legacyPath = $this->leaderboardFilePath($exam_id, $batch, $year, 0);
+            file_put_contents($legacyPath, json_encode($aggregateBoard));
         }
 
         unlink($lock_file);

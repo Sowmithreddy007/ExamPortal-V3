@@ -31,6 +31,7 @@ class ChunkReadFilter implements IReadFilter
 class ExamStudioController
 {
     private $conn;
+    private $hashVersion = 'v2';
 
     public function __construct($dbConnection = null)
     {
@@ -56,12 +57,27 @@ class ExamStudioController
             $this->conn->query("ALTER TABLE ExamPortal_exam_questions ADD COLUMN indexed_hash VARCHAR(40) DEFAULT NULL");
         }
 
+        $difficultyColCheck = $this->conn->query("SHOW COLUMNS FROM ExamPortal_exam_questions LIKE 'difficulty_level'");
+        if ($difficultyColCheck && $difficultyColCheck->num_rows === 0) {
+            $this->conn->query("ALTER TABLE ExamPortal_exam_questions ADD COLUMN difficulty_level VARCHAR(20) DEFAULT 'Medium'");
+        }
+
         $this->backfillQuestionHashes();
     }
 
     private function backfillQuestionHashes()
     {
-        $result = $this->conn->query("SELECT id, question_text FROM ExamPortal_exam_questions WHERE indexed_hash IS NULL OR indexed_hash = ''");
+        $markerDir = __DIR__ . '/../storage/cache';
+        if (!is_dir($markerDir)) {
+            mkdir($markerDir, 0755, true);
+        }
+
+        $markerFile = $markerDir . '/exam_question_hash_' . $this->hashVersion . '.done';
+        if (file_exists($markerFile)) {
+            return;
+        }
+
+        $result = $this->conn->query("SELECT id, question_text, option_a, option_b, option_c, option_d, correct_answer, image_path FROM ExamPortal_exam_questions");
         if (!$result) {
             return;
         }
@@ -72,13 +88,25 @@ class ExamStudioController
         }
 
         while ($row = $result->fetch_assoc()) {
-            $hash = $this->generateHash($row['question_text'] ?? '');
+            $hash = $this->generateHash(
+                $row['question_text'] ?? '',
+                $row['image_path'] ?? null,
+                [
+                    $row['option_a'] ?? '',
+                    $row['option_b'] ?? '',
+                    $row['option_c'] ?? '',
+                    $row['option_d'] ?? ''
+                ],
+                $row['correct_answer'] ?? ''
+            );
             $questionId = intval($row['id']);
             $stmt->bind_param("si", $hash, $questionId);
             $stmt->execute();
         }
 
         $stmt->close();
+
+        @file_put_contents($markerFile, date('c'));
     }
 
     /**
@@ -98,9 +126,120 @@ class ExamStudioController
     /**
      * Generate SHA1 hash for strict uniqueness
      */
-    public function generateHash($text)
+    public function generateHash($text, $imagePath = null, $options = [], $correctAnswer = null)
     {
-        return sha1($this->normalizeContent($text));
+        $normalizedText = $this->normalizeContent($text);
+        $normalizedImage = $this->normalizeImageIdentity($imagePath);
+        $inlineImageKeys = $this->extractInlineImageIdentities($text);
+        $optionFingerprint = $this->buildOptionFingerprint($options);
+        $correctAnswer = strtolower(trim((string) $correctAnswer));
+
+        return sha1(
+            $normalizedText
+            . '|img:' . ($normalizedImage ?? 'none')
+            . '|inline:' . implode(',', $inlineImageKeys)
+            . '|opts:' . $optionFingerprint
+            . '|ans:' . $correctAnswer
+        );
+    }
+
+    private function extractInlineImageIdentities($text)
+    {
+        $text = (string) $text;
+        $matches = [];
+        $sources = [];
+
+        if (preg_match_all('/\[\[\s*image\s*:\s*(https?:\/\/[^\]]+)\]\]/i', $text, $matches)) {
+            $sources = array_merge($sources, $matches[1]);
+        }
+
+        if (preg_match_all('/<img[^>]+src=["\']([^"\']+)["\']/i', $text, $matches)) {
+            $sources = array_merge($sources, $matches[1]);
+        }
+
+        if (preg_match_all('/(?:^|\n)\s*image\s*:\s*(https?:\/\/\S+)/i', $text, $matches)) {
+            $sources = array_merge($sources, $matches[1]);
+        }
+
+        $identities = [];
+        foreach ($sources as $source) {
+            $identity = $this->normalizeImageIdentity($source);
+            if ($identity !== null) {
+                $identities[] = $identity;
+            }
+        }
+
+        $identities = array_values(array_unique($identities));
+        sort($identities);
+        return $identities;
+    }
+
+    private function buildOptionFingerprint($options)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+
+        $normalizedOptions = [];
+        foreach ($options as $option) {
+            $option = trim((string) $option);
+            if ($option === '') {
+                $normalizedOptions[] = '';
+                continue;
+            }
+
+            $inlineImageKeys = $this->extractInlineImageIdentities($option);
+            $normalizedOptions[] = $this->normalizeContent($option) . '|img:' . implode(',', $inlineImageKeys);
+        }
+
+        return implode('||', $normalizedOptions);
+    }
+
+    private function normalizeImageIdentity($imagePath)
+    {
+        $imagePath = trim((string) $imagePath);
+        if ($imagePath === '') {
+            return null;
+        }
+
+        if (preg_match('/^https?:\/\//i', $imagePath)) {
+            $directDriveUrl = $this->convertGoogleDriveToDirectImageUrl($imagePath);
+            if ($directDriveUrl !== null) {
+                $imagePath = $directDriveUrl;
+            }
+            return 'url:' . sha1(strtolower(trim($imagePath)));
+        }
+
+        $normalizedPath = str_replace('\\', '/', $imagePath);
+        $absolutePath = $normalizedPath;
+        if (!preg_match('/^[A-Za-z]:\//', $absolutePath) && strpos($absolutePath, '/') !== 0) {
+            $absolutePath = realpath(__DIR__ . '/../' . ltrim($normalizedPath, '/'));
+        }
+
+        if (is_string($absolutePath) && $absolutePath !== '' && is_file($absolutePath)) {
+            $fileHash = @sha1_file($absolutePath);
+            if (is_string($fileHash) && $fileHash !== '') {
+                return 'file:' . $fileHash;
+            }
+        }
+
+        return 'path:' . sha1(strtolower($normalizedPath));
+    }
+
+    private function isImageDuplicate($leftImagePath, $rightImagePath)
+    {
+        $leftKey = $this->normalizeImageIdentity($leftImagePath);
+        $rightKey = $this->normalizeImageIdentity($rightImagePath);
+
+        if ($leftKey === null && $rightKey === null) {
+            return true;
+        }
+
+        if ($leftKey === null || $rightKey === null) {
+            return false;
+        }
+
+        return hash_equals($leftKey, $rightKey);
     }
 
     /**
@@ -110,38 +249,85 @@ class ExamStudioController
     public function validateBatch($questionsData)
     {
         $duplicates = [];
+        $incoming = [];
         $hashesToCheck = [];
-        $hashToQuestionMap = [];
+        $hashToIncomingIndexes = [];
 
-        foreach ($questionsData as $q) {
-            $hash = $this->generateHash($q['question']);
-            $hashesToCheck[] = "'" . $this->conn->real_escape_string($hash) . "'";
-            // Keep track of the question text for reporting
-            $hashToQuestionMap[$hash] = $q['question'];
+        foreach ($questionsData as $idx => $q) {
+            $questionText = $q['question'] ?? '';
+            $imagePath = $q['image_path'] ?? null;
+            $options = $q['options'] ?? [];
+            $correctAnswer = $q['answer'] ?? '';
+            $questionHash = $this->generateHash($questionText, $imagePath, $options, $correctAnswer);
+            $legacyHash = $this->generateHash($questionText, null);
+            $normalizedText = $this->normalizeContent($questionText);
+
+            $incoming[$idx] = [
+                'text' => $questionText,
+                'image_path' => $imagePath,
+                'normalized_text' => $normalizedText,
+                'question_hash' => $questionHash
+            ];
+
+            foreach ([$questionHash, $legacyHash] as $hash) {
+                if (!isset($hashToIncomingIndexes[$hash])) {
+                    $hashToIncomingIndexes[$hash] = [];
+                }
+                $hashToIncomingIndexes[$hash][] = $idx;
+                $hashesToCheck[$hash] = "'" . $this->conn->real_escape_string($hash) . "'";
+            }
         }
 
-        if (empty($hashesToCheck))
+        if (empty($hashesToCheck)) {
             return [];
+        }
 
-        // Chunk the SQL check to avoid packet size limits (though 2000 hashes is small for SQL)
-        // Let's do 100 at a time for safety on shared hosting
-        $chunks = array_chunk($hashesToCheck, 100);
+        $chunks = array_chunk(array_values($hashesToCheck), 100);
+        $seenDuplicateKeys = [];
 
         foreach ($chunks as $chunk) {
             $hashList = implode(',', $chunk);
-            $sql = "SELECT q.indexed_hash, q.question_text, e.title, e.created_at 
+            $sql = "SELECT q.indexed_hash, q.question_text, q.image_path, e.title, e.created_at
                     FROM ExamPortal_exam_questions q
                     JOIN ExamPortal_exams e ON q.exam_id = e.id
                     WHERE q.indexed_hash IN ($hashList)";
 
             $result = $this->conn->query($sql);
+            if (!$result) {
+                continue;
+            }
+
             while ($row = $result->fetch_assoc()) {
-                $duplicates[] = [
-                    'text' => $hashToQuestionMap[$row['indexed_hash']] ?? $row['question_text'], // The new text that caused conflict
-                    'matched_text' => $row['question_text'],
-                    'original_exam' => $row['title'],
-                    'original_date' => $row['created_at']
-                ];
+                $matchedHash = $row['indexed_hash'] ?? '';
+                if ($matchedHash === '' || !isset($hashToIncomingIndexes[$matchedHash])) {
+                    continue;
+                }
+
+                $dbNormalizedText = $this->normalizeContent($row['question_text'] ?? '');
+                foreach ($hashToIncomingIndexes[$matchedHash] as $incomingIndex) {
+                    $candidate = $incoming[$incomingIndex];
+                    if ($candidate['normalized_text'] !== $dbNormalizedText) {
+                        continue;
+                    }
+
+                    if (!$this->isImageDuplicate($candidate['image_path'], $row['image_path'] ?? null)) {
+                        continue;
+                    }
+
+                    $dedupeKey = $candidate['question_hash'] . '|' . ($row['indexed_hash'] ?? '') . '|' . ($row['title'] ?? '');
+                    if (isset($seenDuplicateKeys[$dedupeKey])) {
+                        continue;
+                    }
+                    $seenDuplicateKeys[$dedupeKey] = true;
+
+                    $duplicates[] = [
+                        'text' => $candidate['text'],
+                        'question_hash' => $candidate['question_hash'],
+                        'matched_text' => $row['question_text'],
+                        'original_exam' => $row['title'],
+                        'original_date' => $row['created_at']
+                    ];
+                }
             }
         }
 
@@ -153,22 +339,25 @@ class ExamStudioController
      * - If ANY duplicates found (internal or external), aborts.
      * - Returns array result: { success: bool, id: int|null, error: string|null, duplicates: array }
      */
-    public function createExamAtomic($title, $duration, $trainerId, $questions = [], $filePath = null, $defaultCategory = 'General', $imageFiles = null)
+    public function createExamAtomic($title, $duration, $trainerId, $questions = [], $filePath = null, $fileOriginalName = null, $defaultCategory = 'General', $imageFiles = null, $allowDuplicates = false)
     {
         // 1. Collect All Questions into a standard format
         $allQuestions = [];
         $uploadedImages = $this->prepareUploadedImages($imageFiles);
+        $defaultCategory = trim((string) $defaultCategory) !== '' ? trim((string) $defaultCategory) : 'Technical';
 
         // Manual Questions
         if (!empty($questions)) {
             foreach ($questions as $q) {
+                $manualImage = $this->resolveImagePath($q['image_path'] ?? null, $uploadedImages);
                 // Ensure array structure
                 $allQuestions[] = [
                     'question' => $q['question'],
                     'options' => $q['options'],
                     'answer' => $q['answer'],
                     'category' => $q['category'] ?? $defaultCategory,
-                    'image_path' => $q['image_path'] ?? null
+                    'difficulty' => $this->normalizeDifficulty($q['difficulty'] ?? null, 'Medium'),
+                    'image_path' => $manualImage
                 ];
             }
         }
@@ -176,7 +365,7 @@ class ExamStudioController
         // File Import (Read everything into memory? For 2000 rows, it's fine for arrays, just not objects)
         // We need all content to validate before creating.
         if ($filePath) {
-            $fileQuestions = $this->readQuestionsFromFile($filePath, $defaultCategory, $uploadedImages);
+            $fileQuestions = $this->readQuestionsFromFile($filePath, $defaultCategory, $uploadedImages, $fileOriginalName);
             $allQuestions = array_merge($allQuestions, $fileQuestions);
         }
 
@@ -184,14 +373,25 @@ class ExamStudioController
             return ['success' => false, 'error' => "No questions provided."];
         }
 
+        foreach ($allQuestions as &$question) {
+            $question['question_hash'] = $this->generateHash(
+                $question['question'] ?? '',
+                $question['image_path'] ?? null,
+                $question['options'] ?? [],
+                $question['answer'] ?? ''
+            );
+        }
+        unset($question);
+
         // 2. Internal Deduplication Check
         $paramHashes = [];
         $internalDuplicates = [];
         foreach ($allQuestions as $q) {
-            $h = $this->generateHash($q['question']);
+            $h = $q['question_hash'];
             if (isset($paramHashes[$h])) {
                 $internalDuplicates[] = [
                     'text' => $q['question'],
+                    'question_hash' => $h,
                     'error' => 'Duplicate within submission'
                 ];
             } else {
@@ -199,42 +399,60 @@ class ExamStudioController
             }
         }
 
-        if (!empty($internalDuplicates)) {
+        if (!$allowDuplicates && !empty($internalDuplicates)) {
             $this->logBlockedAttempt($title, $trainerId, $internalDuplicates);
             return ['success' => false, 'error' => "Duplicates found within the submission.", 'duplicates' => $internalDuplicates, 'parsed_questions' => $allQuestions];
         }
 
         // 3. External Database Check (Atomic)
-        $dbDuplicates = $this->validateBatch($allQuestions);
+        $dbDuplicates = $allowDuplicates ? [] : $this->validateBatch($allQuestions);
 
-        if (!empty($dbDuplicates)) {
+        if (!$allowDuplicates && !empty($dbDuplicates)) {
             $this->logBlockedAttempt($title, $trainerId, $dbDuplicates);
             return ['success' => false, 'error' => "Questions already exist in other exams.", 'duplicates' => $dbDuplicates, 'parsed_questions' => $allQuestions];
         }
 
-        // 4. Create Exam & Insert
-        $examId = $this->createExam($title, $duration, $trainerId);
-        if (!$examId) {
-            return ['success' => false, 'error' => "Database error creating exam record."];
-        }
+        // 4. Create Exam & Insert (atomic: never leave an exam with zero failed question inserts)
+        $transactionStarted = false;
+        try {
+            $this->conn->begin_transaction();
+            $transactionStarted = true;
 
-        $count = 0;
-        foreach ($allQuestions as $q) {
-            $this->addQuestion(
-                $examId,
-                $q['question'],
-                $q['options'][0],
-                $q['options'][1],
-                $q['options'][2],
-                $q['options'][3],
-                $q['answer'],
-                $q['category'],
-                $q['image_path'] ?? null
-            );
-            $count++;
-        }
+            $examId = $this->createExam($title, $duration, $trainerId);
+            if (!$examId) {
+                $this->conn->rollback();
+                return ['success' => false, 'error' => "Database error creating exam record."];
+            }
 
-        return ['success' => true, 'id' => $examId, 'count' => $count];
+            $count = 0;
+            foreach ($allQuestions as $q) {
+                $inserted = $this->addQuestion(
+                    $examId,
+                    $q['question'],
+                    $q['options'][0],
+                    $q['options'][1],
+                    $q['options'][2],
+                    $q['options'][3],
+                    $q['answer'],
+                    $q['category'],
+                    $q['difficulty'] ?? 'Medium',
+                    $q['image_path'] ?? null
+                );
+
+                if (!$inserted) {
+                    throw new Exception("Question insert failed.");
+                }
+                $count++;
+            }
+
+            $this->conn->commit();
+            return ['success' => true, 'id' => $examId, 'count' => $count];
+        } catch (Exception $e) {
+            if ($transactionStarted) {
+                $this->conn->rollback();
+            }
+            return ['success' => false, 'error' => "Failed to save exam questions. Please verify the GIFT format/options and try again."];
+        }
     }
 
     // Legacy/Helper methods below
@@ -248,12 +466,13 @@ class ExamStudioController
         return false;
     }
 
-    public function addQuestion($examId, $text, $optA, $optB, $optC, $optD, $answer, $category, $imagePath = null)
+    public function addQuestion($examId, $text, $optA, $optB, $optC, $optD, $answer, $category, $difficulty = 'Medium', $imagePath = null)
     {
-        $hash = $this->generateHash($text);
-        $sql = "INSERT INTO ExamPortal_exam_questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_answer, category, indexed_hash, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $hash = $this->generateHash($text, $imagePath, [$optA, $optB, $optC, $optD], $answer);
+        $difficulty = $this->normalizeDifficulty($difficulty, 'Medium');
+        $sql = "INSERT INTO ExamPortal_exam_questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_answer, category, difficulty_level, indexed_hash, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->conn->prepare($sql);
-        $stmt->bind_param("isssssssss", $examId, $text, $optA, $optB, $optC, $optD, $answer, $category, $hash, $imagePath);
+        $stmt->bind_param("issssssssss", $examId, $text, $optA, $optB, $optC, $optD, $answer, $category, $difficulty, $hash, $imagePath);
         return $stmt->execute();
     }
 
@@ -277,48 +496,323 @@ class ExamStudioController
     }
 
     // Helper to read file entirely (memory efficient enough for atomic check of ~2000 rows)
-    private function readQuestionsFromFile($filePath, $defaultCategory, $uploadedImages = [])
+    private function readQuestionsFromFile($filePath, $defaultCategory, $uploadedImages = [], $fileOriginalName = null)
     {
-        $fileType = IOFactory::identify($filePath);
-        $reader = IOFactory::createReader($fileType);
-        // Keep drawing objects for XLSX so embedded images can be mapped to rows.
-        $reader->setReadDataOnly(false);
-        $spreadsheet = $reader->load($filePath);
-        $sheet = $spreadsheet->getActiveSheet();
-        $rows = $sheet->toArray();
-        $embeddedImageByRow = $this->extractEmbeddedImagesByRow($sheet);
-
         $questions = [];
-        $isHeader = true;
-        foreach ($rows as $sheetRowIndex => $row) {
-            // Basic array check
-            if (!isset($row[0]))
-                continue;
-            $text = trim($row[1] ?? '');
-            if (empty($text))
-                continue;
-            if ($isHeader && stripos(trim($row[1] ?? ''), 'Question Text') !== false) {
-                $isHeader = false;
-                continue;
-            }
-            $isHeader = false; // logic fails if no header but first row is data. Assuming header if first row.
-            // Actually just check content
+        $originalName = strtolower(trim((string) $fileOriginalName));
+        $ext = pathinfo($originalName, PATHINFO_EXTENSION);
 
-            $rowIndex = intval($sheetRowIndex) + 1;
-            $resolvedImage = $this->resolveImagePath(trim($row[2] ?? ''), $uploadedImages);
-            if ($resolvedImage === null && isset($embeddedImageByRow[$rowIndex])) {
-                $resolvedImage = $embeddedImageByRow[$rowIndex];
+        // Primary mode: GIFT file parsing.
+        if (in_array($ext, ['gift', 'txt', 'quiz'], true) || $ext === '') {
+            $questions = $this->readGiftQuestionsFromFile($filePath, $defaultCategory, $uploadedImages);
+            if (!empty($questions)) {
+                return $questions;
             }
-
-            $questions[] = [
-                'question' => trim($row[1] ?? ''),
-                'options' => [trim($row[3] ?? ''), trim($row[4] ?? ''), trim($row[5] ?? ''), trim($row[6] ?? '')],
-                'answer' => strtolower(trim($row[7] ?? '')),
-                'category' => trim($row[8] ?? '') ?: $defaultCategory,
-                'image_path' => $resolvedImage
-            ];
         }
+
+        // Backward compatibility: keep legacy CSV/XLSX parser for existing trainers.
+        try {
+            $fileType = IOFactory::identify($filePath);
+            $reader = IOFactory::createReader($fileType);
+            $reader->setReadDataOnly(false);
+            $spreadsheet = $reader->load($filePath);
+            $sheet = $spreadsheet->getActiveSheet();
+            $rows = $sheet->toArray();
+            $embeddedImageByRow = $this->extractEmbeddedImagesByRow($sheet);
+
+            $isHeader = true;
+            foreach ($rows as $sheetRowIndex => $row) {
+                if (!isset($row[0])) {
+                    continue;
+                }
+
+                $text = trim($row[1] ?? '');
+                if ($text === '') {
+                    continue;
+                }
+
+                if ($isHeader && stripos(trim($row[1] ?? ''), 'Question Text') !== false) {
+                    $isHeader = false;
+                    continue;
+                }
+                $isHeader = false;
+
+                $rowIndex = intval($sheetRowIndex) + 1;
+                $resolvedImage = $this->resolveImagePath(trim($row[2] ?? ''), $uploadedImages);
+                if ($resolvedImage === null && isset($embeddedImageByRow[$rowIndex])) {
+                    $resolvedImage = $embeddedImageByRow[$rowIndex];
+                }
+
+                $questions[] = [
+                    'question' => $text,
+                    'options' => [trim($row[3] ?? ''), trim($row[4] ?? ''), trim($row[5] ?? ''), trim($row[6] ?? '')],
+                    'answer' => strtolower(trim($row[7] ?? '')),
+                    'category' => $defaultCategory,
+                    'difficulty' => $this->normalizeDifficulty(trim($row[8] ?? ''), 'Medium'),
+                    'image_path' => $resolvedImage
+                ];
+            }
+        } catch (Exception $e) {
+            // If the uploaded file is not spreadsheet-compatible and not valid GIFT, return empty.
+            return [];
+        }
+
         return $questions;
+    }
+
+    private function readGiftQuestionsFromFile($filePath, $defaultCategory, $uploadedImages = [])
+    {
+        $contents = @file_get_contents($filePath);
+        if (!is_string($contents) || trim($contents) === '') {
+            return [];
+        }
+
+        // Strip UTF-8 BOM if present.
+        $contents = preg_replace('/^\xEF\xBB\xBF/', '', $contents);
+        $blocks = $this->splitGiftBlocks($contents);
+        $questions = [];
+
+        foreach ($blocks as $block) {
+            $parsed = $this->parseGiftQuestionBlock($block, $defaultCategory, $uploadedImages);
+            if ($parsed !== null) {
+                $questions[] = $parsed;
+            }
+        }
+
+        return $questions;
+    }
+
+    private function splitGiftBlocks($contents)
+    {
+        $contents = str_replace(["\r\n", "\r"], "\n", (string) $contents);
+        $lines = explode("\n", $contents);
+        $blocks = [];
+        $current = [];
+
+        foreach ($lines as $line) {
+            $trimmed = trim($line);
+            if ($trimmed === '' && !empty($current)) {
+                $blocks[] = implode("\n", $current);
+                $current = [];
+                continue;
+            }
+
+            if ($trimmed === '') {
+                continue;
+            }
+
+            if (strpos($trimmed, '//') === 0) {
+                continue;
+            }
+
+            $current[] = $line;
+        }
+
+        if (!empty($current)) {
+            $blocks[] = implode("\n", $current);
+        }
+
+        return $blocks;
+    }
+
+    private function parseGiftQuestionBlock($block, $defaultCategory, $uploadedImages = [])
+    {
+        $block = trim((string) $block);
+        if ($block === '' || stripos($block, '$CATEGORY:') === 0) {
+            return null;
+        }
+
+        $title = null;
+        if (preg_match('/^::([^:]+)::\s*(.*)$/s', $block, $matches)) {
+            $title = trim($matches[1]);
+            $block = trim($matches[2]);
+        }
+
+        if (!preg_match('/^(.*)\{(.*)\}(.*)$/s', $block, $parts)) {
+            return null;
+        }
+
+        $questionText = trim($parts[1]);
+        $choiceSpec = trim($parts[2]);
+        $tailSpec = trim($parts[3]);
+        $difficulty = 'Medium';
+        if (preg_match('/#\s*difficulty\s*:\s*([^\n#]+)/i', $tailSpec, $diffMatch)) {
+            $difficulty = $this->normalizeDifficulty(trim($diffMatch[1]), 'Medium');
+        } elseif (preg_match('/#\s*category\s*:\s*([^\n#]+)/i', $tailSpec, $catMatch)) {
+            // Backward compatibility for older templates using category marker.
+            $difficulty = $this->normalizeDifficulty(trim($catMatch[1]), 'Medium');
+        }
+
+        // Optional GIFT-style title fallback if question text is omitted.
+        if ($questionText === '' && $title !== null) {
+            $questionText = $title;
+        }
+
+        $imageSpec = $this->extractImageSpecFromGiftQuestion($questionText);
+        $questionText = trim(preg_replace('/\[\[\s*image\s*:\s*[^\]]+\s*\]\]/i', '', $questionText));
+        $questionText = trim(preg_replace('/\[\s*image\s*:\s*[^\]]+\s*\]/i', '', $questionText));
+        $questionText = trim(preg_replace('/(?:^|\n)\s*image\s*:\s*https?:\/\/\S+\s*$/im', '', $questionText));
+
+        if ($questionText === '') {
+            return null;
+        }
+
+        $choices = $this->parseGiftChoices($choiceSpec);
+        if (count($choices) < 2) {
+            return null;
+        }
+
+        $options = [];
+        $correctIndex = null;
+        foreach ($choices as $idx => $choice) {
+            if (count($options) >= 4) {
+                break;
+            }
+            $options[] = $choice['text'];
+            if ($choice['is_correct']) {
+                $correctIndex = count($options) - 1;
+            }
+        }
+
+        if ($correctIndex === null) {
+            return null;
+        }
+
+        while (count($options) < 4) {
+            $options[] = '';
+        }
+
+        $answers = ['a', 'b', 'c', 'd'];
+        $resolvedImage = $this->resolveImagePath((string) $imageSpec, $uploadedImages);
+
+        return [
+            'question' => $this->unescapeGiftText($questionText),
+            'options' => array_map([$this, 'unescapeGiftText'], $options),
+            'answer' => $answers[$correctIndex] ?? 'a',
+            'category' => $defaultCategory,
+            'difficulty' => $difficulty,
+            'image_path' => $resolvedImage
+        ];
+    }
+
+    private function normalizeDifficulty($value, $fallback = 'Medium')
+    {
+        $normalized = strtolower(trim((string) $value));
+        if ($normalized === 'easy') {
+            return 'Easy';
+        }
+        if ($normalized === 'hard') {
+            return 'Hard';
+        }
+        if ($normalized === 'medium') {
+            return 'Medium';
+        }
+        return $fallback;
+    }
+
+    private function parseGiftChoices($choiceSpec)
+    {
+        $choiceSpec = trim((string) $choiceSpec);
+        $len = strlen($choiceSpec);
+        $choices = [];
+        $currentMarker = null;
+        $buffer = '';
+        $escaped = false;
+        $inHtmlTag = false;
+        $htmlQuote = null;
+
+        for ($i = 0; $i < $len; $i++) {
+            $ch = $choiceSpec[$i];
+
+            if ($escaped) {
+                $buffer .= $ch;
+                $escaped = false;
+                continue;
+            }
+
+            if ($ch === '\\') {
+                $escaped = true;
+                $buffer .= $ch;
+                continue;
+            }
+
+            if ($inHtmlTag) {
+                if (($ch === '"' || $ch === "'")) {
+                    if ($htmlQuote === $ch) {
+                        $htmlQuote = null;
+                    } elseif ($htmlQuote === null) {
+                        $htmlQuote = $ch;
+                    }
+                } elseif ($ch === '>' && $htmlQuote === null) {
+                    $inHtmlTag = false;
+                }
+            } elseif ($ch === '<') {
+                $inHtmlTag = true;
+            }
+
+            $prevChar = $i > 0 ? $choiceSpec[$i - 1] : '';
+            $isChoiceMarker = ($ch === '=' || $ch === '~')
+                && !$inHtmlTag
+                && ($i === 0 || preg_match('/\s/', $prevChar));
+
+            if ($isChoiceMarker) {
+                if ($currentMarker !== null) {
+                    $text = trim($buffer);
+                    if ($text !== '') {
+                        $text = preg_replace('/#.*$/s', '', $text);
+                        $choices[] = [
+                            'text' => trim($text),
+                            'is_correct' => ($currentMarker === '=')
+                        ];
+                    }
+                }
+
+                $currentMarker = $ch;
+                $buffer = '';
+                continue;
+            }
+
+            $buffer .= $ch;
+        }
+
+        if ($currentMarker !== null) {
+            $text = trim($buffer);
+            if ($text !== '') {
+                $text = preg_replace('/#.*$/s', '', $text);
+                $choices[] = [
+                    'text' => trim($text),
+                    'is_correct' => ($currentMarker === '=')
+                ];
+            }
+        }
+
+        return $choices;
+    }
+
+    private function extractImageSpecFromGiftQuestion($questionText)
+    {
+        $questionText = (string) $questionText;
+
+        if (preg_match('/\[\[\s*image\s*:\s*(https?:\/\/[^\]\s]+)[^\]]*\]\]/i', $questionText, $m)) {
+            return trim($m[1]);
+        }
+
+        if (preg_match('/\[\s*image\s*:\s*(https?:\/\/[^\]\s]+)[^\]]*\]/i', $questionText, $m)) {
+            return trim($m[1]);
+        }
+
+        if (preg_match('/(?:^|\n)\s*image\s*:\s*(https?:\/\/\S+)/i', $questionText, $m)) {
+            return trim($m[1]);
+        }
+
+        return null;
+    }
+
+    private function unescapeGiftText($text)
+    {
+        $text = (string) $text;
+        $text = str_replace(['\\~', '\\=', '\\{', '\\}', '\\#', '\\:'], ['~', '=', '{', '}', '#', ':'], $text);
+        return trim($text);
     }
 
     private function extractEmbeddedImagesByRow($sheet)
@@ -496,13 +990,18 @@ class ExamStudioController
         }
 
         if (preg_match('/^https?:\/\//i', $imageSpec)) {
+            $directDriveUrl = $this->convertGoogleDriveToDirectImageUrl($imageSpec);
+            if ($directDriveUrl !== null) {
+                $imageSpec = $directDriveUrl;
+            }
+
             $downloadedPath = $this->downloadRemoteImage($imageSpec);
             if ($downloadedPath) {
                 return $downloadedPath;
             }
 
-            // Keep remote URL only when it looks like a direct image link.
-            if (preg_match('/\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i', $imageSpec)) {
+            // Keep remote URL when it appears renderable by the browser.
+            if ($this->isLikelyRenderableImageUrl($imageSpec)) {
                 return $imageSpec;
             }
 
@@ -526,6 +1025,72 @@ class ExamStudioController
         }
 
         return null;
+    }
+
+    private function convertGoogleDriveToDirectImageUrl($url)
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        if (!preg_match('/drive\.google\.com|docs\.google\.com/i', $url)) {
+            return null;
+        }
+
+        $fileId = $this->extractGoogleDriveFileId($url);
+        if ($fileId === null) {
+            return null;
+        }
+
+        return 'https://drive.google.com/uc?export=view&id=' . rawurlencode($fileId);
+    }
+
+    private function extractGoogleDriveFileId($url)
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return null;
+        }
+
+        if (preg_match('~/(?:file/d|thumbnail)\s*/\s*([a-zA-Z0-9_-]{10,})~x', $url, $matches)) {
+            return $matches[1];
+        }
+
+        $parts = parse_url($url);
+        if (!is_array($parts)) {
+            return null;
+        }
+
+        $query = [];
+        if (!empty($parts['query'])) {
+            parse_str($parts['query'], $query);
+        }
+
+        if (!empty($query['id']) && preg_match('/^[a-zA-Z0-9_-]{10,}$/', $query['id'])) {
+            return $query['id'];
+        }
+
+        return null;
+    }
+
+    private function isLikelyRenderableImageUrl($url)
+    {
+        $url = trim((string) $url);
+        if ($url === '') {
+            return false;
+        }
+
+        if (preg_match('/\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i', $url)) {
+            return true;
+        }
+
+        // Google Drive direct-view URLs can render without file extensions.
+        if (preg_match('/drive\.google\.com\/uc\?/i', $url)) {
+            return true;
+        }
+
+        return false;
     }
 
     private function downloadRemoteImage($url, $depth = 0)
@@ -685,7 +1250,7 @@ class ExamStudioController
     // Keep checkDuplicate for manual entry UI helper (Single Check) using new hash
     public function checkDuplicate($questionText, $category = null)
     {
-        $hash = $this->generateHash($questionText);
+        $hash = $this->generateHash($questionText, null);
         $sql = "SELECT q.question_text, e.title, e.created_at FROM ExamPortal_exam_questions q JOIN ExamPortal_exams e ON q.exam_id = e.id WHERE q.indexed_hash = ? LIMIT 1";
         $stmt = $this->conn->prepare($sql);
         $stmt->bind_param("s", $hash);

@@ -25,8 +25,9 @@ $controller = new ExamStudioController($conn);
 // 1. Parse Input
 $title = $_POST['title'] ?? '';
 $duration = intval($_POST['duration'] ?? 20);
-$defaultCategory = $_POST['default_category'] ?? 'General';
+$defaultCategory = $_POST['default_category'] ?? 'Technical';
 $trainerId = $_SESSION['user_id'] ?? 1;
+$allowDuplicates = isset($_POST['allow_duplicates']) && $_POST['allow_duplicates'] === '1';
 
 $questions = [];
 if (!empty($_POST['questions_data'])) {
@@ -34,8 +35,10 @@ if (!empty($_POST['questions_data'])) {
 }
 
 $filePath = null;
+$fileOriginalName = null;
 if (isset($_FILES['csv_file']) && $_FILES['csv_file']['error'] == 0) {
     $filePath = $_FILES['csv_file']['tmp_name'];
+    $fileOriginalName = $_FILES['csv_file']['name'] ?? null;
 }
 $imageFiles = $_FILES['image_files'] ?? null;
 
@@ -54,8 +57,10 @@ try {
         $trainerId,
         $questions,
         $filePath,
+        $fileOriginalName,
         $defaultCategory,
-        $imageFiles
+        $imageFiles,
+        $allowDuplicates
     );
 
     if ($result['success']) {

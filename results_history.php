@@ -48,8 +48,39 @@ function normalizeCategoryLabel($rawCategory)
     return ['key' => strtolower($category), 'label' => $readable];
 }
 
+function getScheduledExamEndTime($conn, $examId, $batch, $year, $scheduleId = 0)
+{
+    if ($scheduleId > 0) {
+        $stmt = $conn->prepare("SELECT end_time
+                                FROM ExamPortal_exam_schedules
+                                WHERE id = ? AND exam_id = ? AND batch_name = ? AND grad_year = ? AND is_active = 1
+                                LIMIT 1");
+    } else {
+        $stmt = $conn->prepare("SELECT end_time
+                                FROM ExamPortal_exam_schedules
+                                WHERE exam_id = ? AND batch_name = ? AND grad_year = ? AND is_active = 1
+                                ORDER BY end_time DESC
+                                LIMIT 1");
+    }
+    if (!$stmt) {
+        return null;
+    }
+
+    if ($scheduleId > 0) {
+        $stmt->bind_param("iisi", $scheduleId, $examId, $batch, $year);
+    } else {
+        $stmt->bind_param("isi", $examId, $batch, $year);
+    }
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return $row['end_time'] ?? null;
+}
+
 $groupedResults = [];
 $groupOrder = [];
+$rankingVisibilityByExam = [];
 
 while ($result = $results_query->fetch_assoc()) {
     $displayExamTitle = trim((string) ($result['dynamic_exam_title'] ?? ''));
@@ -60,9 +91,26 @@ while ($result = $results_query->fetch_assoc()) {
         $displayExamTitle = 'Exam #' . intval($result['exam_id'] ?? 0);
     }
 
-    $rankStats = $rankingService->getStudentStats(intval($result['exam_id'] ?? 0), $user_id, $batch, $year);
-    $rankLabel = $rankStats['rank'] ?? 'Pending';
-    $rankText = is_numeric($rankLabel) ? ('#' . intval($rankLabel)) : (string) $rankLabel;
+    $resultExamId = intval($result['exam_id'] ?? 0);
+    $resultScheduleId = intval($result['schedule_id'] ?? 0);
+    $resultCategory = (string) ($result['category'] ?? '');
+    $rankingVisible = true;
+    if (strpos($resultCategory, 'dynamic_') === 0 && $resultExamId > 0) {
+        $visibilityKey = $resultExamId . '_' . $resultScheduleId;
+        if (!array_key_exists($visibilityKey, $rankingVisibilityByExam)) {
+            $endTime = getScheduledExamEndTime($conn, $resultExamId, $batch, intval($year), $resultScheduleId);
+            $rankingVisibilityByExam[$visibilityKey] = empty($endTime) || strtotime((string) $endTime) <= time();
+        }
+        $rankingVisible = $rankingVisibilityByExam[$visibilityKey];
+    }
+
+    if ($rankingVisible) {
+        $rankStats = $rankingService->getStudentStats($resultExamId, $user_id, $batch, $year, $resultScheduleId);
+        $rankLabel = $rankStats['rank'] ?? 'Pending';
+        $rankText = is_numeric($rankLabel) ? ('#' . intval($rankLabel)) : (string) $rankLabel;
+    } else {
+        $rankText = 'Available after exam end time';
+    }
 
     $score = intval($result['score'] ?? 0);
     $total = intval($result['total_questions'] ?? 0);

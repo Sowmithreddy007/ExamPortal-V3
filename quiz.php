@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'db.php';
+require_once 'QuestionMediaHelper.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
     header("Location: login.php");
@@ -11,16 +12,17 @@ $exam_type = isset($_GET['type']) ? $_GET['type'] : 'aptitude';
 if (isset($_GET['id']) && ctype_digit((string) $_GET['id'])) {
     $exam_type = 'dynamic_' . intval($_GET['id']);
 }
+$schedule_id = (isset($_GET['sid']) && ctype_digit((string) $_GET['sid'])) ? intval($_GET['sid']) : 0;
 
 $u_id = intval($_SESSION['user_id']);
 
 if (strpos($exam_type, 'dynamic_') === 0) {
     // It's a dynamic exam from database
     $exam_id = intval(substr($exam_type, 8)); // Remove 'dynamic_' prefix
-
-    // Check Schedule Window
-    require_once 'ScheduleService.php';
-    $scheduleService = new ScheduleService();
+    if ($schedule_id <= 0) {
+        header("Location: student_dashboard.php?error=exam_locked");
+        exit();
+    }
 
     // Fetch User Batch (Quick fetch for security)
     $u_batch = 'A';
@@ -37,15 +39,27 @@ if (strpos($exam_type, 'dynamic_') === 0) {
         $u_stmt->close();
     }
 
-    if (!$scheduleService->checkExamWindow($exam_id, $u_batch, $u_year)) {
+    $now = date('Y-m-d H:i:s');
+    $slot_stmt = $conn->prepare("SELECT id FROM ExamPortal_exam_schedules
+                                 WHERE id = ? AND exam_id = ? AND batch_name = ? AND grad_year = ?
+                                 AND start_time <= ? AND end_time >= ? AND is_active = 1
+                                 LIMIT 1");
+    $slot_active = false;
+    if ($slot_stmt) {
+        $slot_stmt->bind_param("iisiss", $schedule_id, $exam_id, $u_batch, $u_year, $now, $now);
+        $slot_stmt->execute();
+        $slot_active = $slot_stmt->get_result()->num_rows > 0;
+        $slot_stmt->close();
+    }
+    if (!$slot_active) {
         header("Location: student_dashboard.php?error=exam_locked");
         exit();
     }
 
     // --- SINGLE ATTEMPT CHECK ---
     // 1. Check Database
-    $attempt_stmt = $conn->prepare("SELECT id FROM ExamPortal_exam_results WHERE user_id = ? AND exam_id = ?");
-    $attempt_stmt->bind_param("ii", $u_id, $exam_id);
+    $attempt_stmt = $conn->prepare("SELECT id FROM ExamPortal_exam_results WHERE user_id = ? AND exam_id = ? AND schedule_id = ? LIMIT 1");
+    $attempt_stmt->bind_param("iii", $u_id, $exam_id, $schedule_id);
     $attempt_stmt->execute();
     if ($attempt_stmt->get_result()->num_rows > 0) {
         header("Location: student_dashboard.php?error=already_attempted");
@@ -54,10 +68,8 @@ if (strpos($exam_type, 'dynamic_') === 0) {
     $attempt_stmt->close();
 
     // 2. Check Submission Buffer (Pending Processing)
-    // Filename format: {timestamp}_{user_id}_{exam_id}.json
-    // We need to check if ANY file exists for this user and exam_id
-    // Buffer filename format: {timestamp}_{user_id}_{exam_id}.json
-    $buffer_pattern = __DIR__ . "/storage/exam_buffer/*_{$u_id}_{$exam_id}.json";
+    // Buffer filename format: {timestamp}_{user_id}_{exam_id}_{schedule_id}.json
+    $buffer_pattern = __DIR__ . "/storage/exam_buffer/*_{$u_id}_{$exam_id}_{$schedule_id}.json";
     $pending_files = glob($buffer_pattern);
     if (!empty($pending_files)) {
         header("Location: student_dashboard.php?error=processing_results");
@@ -124,6 +136,11 @@ while ($row_check = $result->fetch_assoc()) {
 $result->data_seek(0);
 
 $_SESSION['exam_question_ids'] = $all_ids;
+if (strpos($exam_type, 'dynamic_') === 0) {
+    $_SESSION['current_schedule_id'] = $schedule_id;
+} else {
+    unset($_SESSION['current_schedule_id']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -195,7 +212,7 @@ $_SESSION['exam_question_ids'] = $all_ids;
 
         .option-label {
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             padding: 15px 20px;
             margin: 10px 0;
             border-radius: var(--radius-m);
@@ -211,8 +228,24 @@ $_SESSION['exam_question_ids'] = $all_ids;
 
         .option-label input[type="radio"] {
             margin-right: 15px;
+            margin-top: 6px;
             accent-color: var(--accent);
             transform: scale(1.2);
+        }
+
+        .option-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-image {
+            max-width: 220px;
+            max-height: 180px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            object-fit: contain;
         }
 
         .option-label:has(input:checked) {
@@ -302,40 +335,53 @@ $_SESSION['exam_question_ids'] = $all_ids;
 
         <form id="examForm" action="submit_results.php" method="POST">
             <input type="hidden" name="category" value="<?php echo htmlspecialchars($exam_type); ?>">
+            <?php if (strpos($exam_type, 'dynamic_') === 0): ?>
+                <input type="hidden" name="schedule_id" value="<?php echo intval($schedule_id); ?>">
+            <?php endif; ?>
 
             <?php if ($result->num_rows > 0):
                 $q_num = 1; ?>
                 <?php while ($row = $result->fetch_assoc()):
                     $all_ids[] = $row['id'];
+                    $questionContent = QuestionMediaHelper::parseQuestionContent(
+                        $row['question_text'] ?? '',
+                        $row['image_path'] ?? ''
+                    );
                     ?>
                     <div class="question-card">
                         <div class="question-text">
                             <span style="color: var(--accent); margin-right: 8px;">Q<?php echo $q_num++; ?>.</span>
-                            <?php echo htmlspecialchars($row['question_text']); ?>
+                            <?php if ($questionContent['text'] !== ''): ?>
+                                <?php echo nl2br(htmlspecialchars($questionContent['text'])); ?>
+                            <?php endif; ?>
                         </div>
 
-                        <?php if (!empty($row['image_path'])):
-                            $rawImagePath = trim((string) $row['image_path']);
-                            $imageSrc = $rawImagePath;
-                            if (!preg_match('/^https?:\/\//i', $rawImagePath)) {
-                                $appBasePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
-                                $normalizedPath = ltrim($rawImagePath, '/');
-                                $imageSrc = ($appBasePath !== '' ? $appBasePath : '') . '/' . $normalizedPath;
-                            }
-                            ?>
+                        <?php if (!empty($questionContent['image'])): ?>
                             <div style="margin: 14px 0; text-align:center;">
-                                <img src="<?php echo htmlspecialchars($imageSrc); ?>" alt="Question Image" loading="lazy" onerror="this.style.display='none';" style="max-width:100%; max-height:280px; border:1px solid #cbd5e1; border-radius:8px;" />
+                                <img src="<?php echo htmlspecialchars($questionContent['image']); ?>" alt="Question Image" loading="lazy" onerror="this.style.display='none';" style="max-width:100%; max-height:280px; border:1px solid #cbd5e1; border-radius:8px;" />
                             </div>
                         <?php endif; ?>
 
-                        <label class="option-label"><input type="radio" name="q<?php echo $row['id']; ?>" value="a">
-                            <span><?php echo htmlspecialchars($row['option_a']); ?></span></label>
-                        <label class="option-label"><input type="radio" name="q<?php echo $row['id']; ?>" value="b">
-                            <span><?php echo htmlspecialchars($row['option_b']); ?></span></label>
-                        <label class="option-label"><input type="radio" name="q<?php echo $row['id']; ?>" value="c">
-                            <span><?php echo htmlspecialchars($row['option_c']); ?></span></label>
-                        <label class="option-label"><input type="radio" name="q<?php echo $row['id']; ?>" value="d">
-                            <span><?php echo htmlspecialchars($row['option_d']); ?></span></label>
+                        <?php
+                        $optionMap = [
+                            'a' => $row['option_a'],
+                            'b' => $row['option_b'],
+                            'c' => $row['option_c'],
+                            'd' => $row['option_d']
+                        ];
+                        foreach ($optionMap as $optionKey => $optionValue):
+                            $optionContent = QuestionMediaHelper::parseOptionContent($optionValue);
+                            ?>
+                            <label class="option-label"><input type="radio" name="q<?php echo $row['id']; ?>" value="<?php echo $optionKey; ?>">
+                                <span class="option-content">
+                                    <?php if ($optionContent['text'] !== ''): ?>
+                                        <span><?php echo nl2br(htmlspecialchars($optionContent['text'])); ?></span>
+                                    <?php endif; ?>
+                                    <?php if (!empty($optionContent['image'])): ?>
+                                        <img src="<?php echo htmlspecialchars($optionContent['image']); ?>" alt="Option <?php echo strtoupper($optionKey); ?>" class="option-image" loading="lazy" onerror="this.style.display='none';">
+                                    <?php endif; ?>
+                                </span></label>
+                        <?php endforeach; ?>
                     </div>
                 <?php endwhile; ?>
 

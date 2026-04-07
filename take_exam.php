@@ -21,22 +21,30 @@ if ($row = $batch_result->fetch_assoc()) {
 }
 $batch_stmt->close();
 
-// 2. Fetch IDs of completed exams
-$completed_exams = [];
-$c_stmt = $conn->prepare("SELECT exam_id FROM examportal_exam_results WHERE user_id = ?");
+// 2. Fetch completed schedule slots for this student
+$completed_schedule_slots = [];
+$c_stmt = $conn->prepare("SELECT schedule_id FROM examportal_exam_results WHERE user_id = ? AND schedule_id IS NOT NULL");
 $c_stmt->bind_param("i", $user_id);
 $c_stmt->execute();
 $c_res = $c_stmt->get_result();
 while ($row = $c_res->fetch_assoc()) {
-    $completed_exams[] = $row['exam_id'];
+    $slotId = intval($row['schedule_id'] ?? 0);
+    if ($slotId > 0) {
+        $completed_schedule_slots[] = $slotId;
+    }
 }
 $c_stmt->close();
 
 // 3. Fetch ONLY exams for this batch/year that haven't EXPIRED yet
 $current_time = date('Y-m-d H:i:s');
-$exams_sql = "SELECT e.*, s.start_time, s.end_time 
+$exams_sql = "SELECT e.*, s.id AS schedule_id, s.start_time, s.end_time, qc.question_count
               FROM examportal_exams e
               INNER JOIN examportal_exam_schedules s ON e.id = s.exam_id
+              INNER JOIN (
+                  SELECT exam_id, COUNT(*) AS question_count
+                  FROM examportal_exam_questions
+                  GROUP BY exam_id
+              ) qc ON qc.exam_id = e.id
               WHERE e.is_active = 1 
               AND s.batch_name = ? 
               AND s.grad_year = ?
@@ -82,7 +90,7 @@ $exams_result = $exams_stmt->get_result();
         <div class="exam-list">
             <?php if ($exams_result->num_rows > 0): ?>
                 <?php while ($exam = $exams_result->fetch_assoc()): 
-                    $is_completed = in_array($exam['id'], $completed_exams);
+                    $is_completed = in_array(intval($exam['schedule_id'] ?? 0), $completed_schedule_slots);
                     
                     // Logic to check if the exam has actually started yet
                     $start_timestamp = strtotime($exam['start_time']);
@@ -108,7 +116,8 @@ $exams_result = $exams_stmt->get_result();
                                 <?php endif; ?>
                             </h3>
                             <p style="margin:5px 0 0; color:#64748b; font-size:0.9rem;">
-                                <i class="ph ph-calendar"></i> <?php echo date('M d, h:i A', $start_timestamp); ?> 
+                                <i class="ph ph-calendar"></i> Start: <?php echo date('M d, h:i A', $start_timestamp); ?> 
+                                | <i class="ph ph-calendar-check"></i> End: <?php echo date('M d, h:i A', strtotime((string) $exam['end_time'])); ?>
                                 | <i class="ph ph-clock"></i> <?php echo $exam['duration_minutes']; ?> Mins
                             </p>
                         </div>
@@ -119,7 +128,7 @@ $exams_result = $exams_stmt->get_result();
                             <?php elseif (!$is_live): ?>
                                 <button class="btn btn-disabled" disabled><i class="ph-bold ph-lock"></i> Locked</button>
                             <?php else: ?>
-                                <a href="quiz.php?type=dynamic_<?php echo $exam['id']; ?>" class="btn btn-start"><i class="ph-bold ph-play"></i> Start Exam</a>
+                                <a href="quiz.php?type=dynamic_<?php echo $exam['id']; ?>&sid=<?php echo intval($exam['schedule_id']); ?>" class="btn btn-start"><i class="ph-bold ph-play"></i> Start Exam</a>
                             <?php endif; ?>
                         </div>
                     </div>

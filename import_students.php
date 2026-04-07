@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'db.php';
+require_once 'YearHelper.php';
 
 // Disable time limit for large uploads
 set_time_limit(0);
@@ -63,12 +64,19 @@ while (($data = fgetcsv($handle, 1000, ",", "\"", "\\")) !== FALSE) {
     $username = trim($data[$map['username']] ?? '');
     $email = trim($data[$map['email']] ?? '');
     $batch = trim($data[$map['batch']] ?? '');
-    $year = intval($data[$map['year']] ?? 0);
+    $rawYear = trim($data[$map['year']] ?? '');
+    $year = YearHelper::parseYearValue($rawYear);
     $password = trim($data[$map['password']] ?? 'student123'); // Optional
 
     if (empty($email) || empty($username)) {
         $stats['errors']++;
         $stats['error_details'][] = "Row $row_num: Missing email or username";
+        continue;
+    }
+
+    if ($year === null) {
+        $stats['errors']++;
+        $stats['error_details'][] = "Row $row_num: Invalid year value '{$rawYear}'";
         continue;
     }
 

@@ -1,0 +1,8 @@
+// Sample GIFT file for bulk question upload
+// Use [[image:GOOGLE_DRIVE_LINK]] for image questions.
+
+::Q1:: What is 2+2? {~3 =4 ~5 ~6} #difficulty: Easy
+
+::Q2:: Identify the object in the picture? [[image:https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing]] {=Car ~Bike ~Boat ~Plane} #difficulty: Medium
+
+::Q3:: Select the synonym of "rapid". {~Slow =Fast ~Late ~Small} #difficulty: Hard

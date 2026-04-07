@@ -12,11 +12,12 @@ $message = "";
 $messageType = "";
 
 if (isset($_GET['download_question_template'])) {
-    header('Content-Type: text/csv');
-    header('Content-Disposition: attachment; filename="question_upload_template.csv"');
-    echo "s.no,Question Text,Image File,Option A,Option B,Option C,Option D,Correct Option,Difficulty Level\n";
-    echo "1,\"What is 2+2?\",,3,4,5,6,b,Easy\n";
-    echo "2,\"Identify the object in the picture?\",car-01.png,Car,Bike,Boat,Plane,a,Medium\n";
+    header('Content-Type: text/plain; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="question_upload_template.gift"');
+    echo "// GIFT template with optional Google Drive image links\n";
+    echo "// Image syntax: [[image:https://drive.google.com/...]]\n\n";
+    echo "::Q1:: What is 2+2? {~3 =4 ~5 ~6} #difficulty: Easy\n\n";
+    echo "::Q2:: Identify the object in the picture? [[image:https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing]] {=Car ~Bike ~Boat ~Plane} #difficulty: Medium\n";
     exit();
 }
 
@@ -473,9 +474,10 @@ $exams = $controller->getAllExams();
                     </thead>
                     <tbody>
                         <?php if ($exams && $exams->num_rows > 0): ?>
+                            <?php $displayExamId = $exams->num_rows; ?>
                             <?php while ($row = $exams->fetch_assoc()): ?>
                                 <tr>
-                                    <td>#<?php echo $row['id']; ?></td>
+                                    <td title="Database ID: <?php echo $row['id']; ?>">#<?php echo $displayExamId; ?></td>
                                     <td>
                                         <strong><?php echo htmlspecialchars($row['title']); ?></strong>
                                         <div style="font-size:0.8rem; color:#64748b;">
@@ -508,6 +510,7 @@ $exams = $controller->getAllExams();
                                         </form>
                                     </td>
                                 </tr>
+                                <?php $displayExamId--; ?>
                             <?php endwhile; ?>
                         <?php else: ?>
                             <tr>
@@ -524,11 +527,7 @@ $exams = $controller->getAllExams();
                 <div>
                     <h1><a href="exam_studio.php?view=list" style="text-decoration:none; color:inherit;"><i
                                 class="ph-bold ph-arrow-left"></i></a> New Exam Wizard 🧙‍♂️</h1>
-                    <p style="margin:8px 0 0; color:#64748b;">Create exams with bulk-uploaded question images using the same template-driven flow trainers already use for student imports.</p>
-                </div>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <a href="sample_question_upload.csv" class="btn btn-secondary" download><i class="ph-bold ph-download-simple"></i> Static Template</a>
-                    <a href="exam_studio.php?view=create&download_question_template=1" class="btn btn-primary" download><i class="ph-bold ph-file-csv"></i> Download Question Template</a>
+                    <p style="margin:8px 0 0; color:#64748b;">Create exams with bulk-uploaded GIFT questions while preserving the same trainer flow.</p>
                 </div>
             </div>
 
@@ -584,11 +583,11 @@ $exams = $controller->getAllExams();
                         <div class="studio-options">
                             <div class="studio-card" id="card-upload" onclick="selectUploadMode()">
                                 <i class="ph-bold ph-upload-simple" style="font-size: 2rem; color:var(--primary);"></i>
-                                <h3>Bulk Upload CSV/Excel</h3>
-                                <p style="font-size:0.8rem; color:#64748b;">Process 2000+ questions with auto-dedupliation and optional image matching from the template's 8th column.
+                                <h3>Bulk Upload GIFT</h3>
+                                <p style="font-size:0.8rem; color:#64748b;">Process 2000+ questions with atomic duplicate checks and optional Google Drive image links.
                                 </p>
                                 <div id="fileInfo" style="margin-top:10px; font-weight:bold; color:var(--success);"></div>
-                                <input type="file" name="csv_file" id="csvInput" accept=".csv, .xlsx" style="display:none;"
+                                <input type="file" name="csv_file" id="csvInput" accept=".gift,.txt,.quiz" style="display:none;"
                                     onchange="handleFileSelect(this)">
                             </div>
                             <div class="studio-card" id="card-manual" onclick="showManualEntry()">
@@ -606,15 +605,10 @@ $exams = $controller->getAllExams();
                                 </a>
                             </div>
                             <p style="margin:0 0 12px; color:#64748b; font-size:0.9rem;">
-                                Use the columns
-                                <code>s.no, Question Text, Image File, Option A, Option B, Option C, Option D, Correct Option, Difficulty Level</code>.
-                                If a row uses an image, put the exact file name in the third column and upload those images below.
+                                Use GIFT format:
+                                <code>::Question Title:: Question text [[image:GOOGLE_DRIVE_LINK]] {=Correct ~Option2 ~Option3 ~Option4} #difficulty: Medium</code>.
+                                For image questions, keep the link in Google Drive and place it inside <code>[[image:...]]</code>.
                             </p>
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label>Upload Optional Question Images</label>
-                                <input type="file" name="image_files[]" id="questionImagesInput" class="form-control" accept="image/*" multiple onchange="handleImageSelection(this)">
-                                <small id="imageFileInfo" style="color:#64748b; margin-top:8px; display:block;">No image assets selected yet.</small>
-                            </div>
                         </div>
 
                         <!-- Manual Entry Form (Hidden by default) -->
@@ -625,16 +619,23 @@ $exams = $controller->getAllExams();
                                 <label>Question Text</label>
                                 <textarea id="newQText" class="form-control" rows="2"
                                     onblur="checkDuplicate(this.value)"></textarea>
+                                <small style="color:#64748b;">For mixed media, you can keep normal question text and use Google Drive links in the image field or in options.</small>
                             </div>
                             <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                                 <div class="form-group"><input type="text" id="optA" class="form-control"
-                                        placeholder="Option A"></div>
+                                        placeholder="Option A text or Google Drive image link"></div>
                                 <div class="form-group"><input type="text" id="optB" class="form-control"
-                                        placeholder="Option B"></div>
+                                        placeholder="Option B text or Google Drive image link"></div>
                                 <div class="form-group"><input type="text" id="optC" class="form-control"
-                                        placeholder="Option C"></div>
+                                        placeholder="Option C text or Google Drive image link"></div>
                                 <div class="form-group"><input type="text" id="optD" class="form-control"
-                                        placeholder="Option D"></div>
+                                        placeholder="Option D text or Google Drive image link"></div>
+                            </div>
+                            <p style="margin:-2px 0 12px; color:#64748b; font-size:0.85rem;">Image options support either a direct Google Drive link as the whole option, or <code>Option text [[image:https://drive.google.com/...]]</code>.</p>
+                            <div class="form-group">
+                                <label>Question Image Link (Optional)</label>
+                                <input type="url" id="newQImage" class="form-control" placeholder="https://drive.google.com/file/d/.../view?usp=sharing">
+                                <small style="color:#64748b;">Use Google Drive link for image questions.</small>
                             </div>
                             <div style="display:flex; gap:10px;">
                                 <div class="form-group" style="flex:1;">
@@ -669,10 +670,10 @@ $exams = $controller->getAllExams();
                             <p><strong>Duration:</strong> <span id="reviewDuration"></span> mins</p>
                             <p><strong>Manual Questions:</strong> <span id="reviewCount">0</span></p>
                             <p><strong>Bulk File:</strong> <span id="reviewFile">None</span></p>
-                            <p><strong>Question Images:</strong> <span id="reviewImageFiles">0 files selected</span></p>
+                            <p><strong>Image Source:</strong> <span>GIFT Google Drive links</span></p>
                             <div style="margin-top:10px; font-size:0.85rem; color:#64748b;">
                                 <i class="ph-bold ph-info"></i> Bulk files are processed on the server to handle large
-                                datasets. The template's image column will be matched against uploaded image asset names before the exam is saved.
+                                datasets. Use GIFT syntax for options and image links.
                             </div>
                         </div>
 
@@ -763,7 +764,6 @@ $exams = $controller->getAllExams();
                 document.getElementById('reviewCount').innerText = questions.length;
 
                 const fileInput = document.getElementById('csvInput');
-                const imageInput = document.getElementById('questionImagesInput');
                 if (fileInput.files.length > 0) {
                     document.getElementById('reviewFile').innerText = fileInput.files[0].name + " (Ready for Atomic Scan)";
                     document.getElementById('reviewFile').style.color = 'var(--primary)';
@@ -772,11 +772,6 @@ $exams = $controller->getAllExams();
                     document.getElementById('reviewFile').innerText = "None";
                     document.getElementById('reviewFile').style.color = '#64748b';
                 }
-
-                const imageCount = imageInput.files.length;
-                document.getElementById('reviewImageFiles').innerText = imageCount === 0
-                    ? '0 files selected'
-                    : `${imageCount} file${imageCount === 1 ? '' : 's'} selected`;
             }
         }
 
@@ -799,13 +794,6 @@ $exams = $controller->getAllExams();
             }
         }
 
-        function handleImageSelection(input) {
-            const count = input.files.length;
-            document.getElementById('imageFileInfo').innerText = count === 0
-                ? 'No image assets selected yet.'
-                : `${count} image asset${count === 1 ? '' : 's'} ready for template matching.`;
-        }
-
         function addManualQuestion() {
             const q = {
                 question: document.getElementById('newQText').value,
@@ -816,7 +804,8 @@ $exams = $controller->getAllExams();
                     document.getElementById('optD').value
                 ],
                 answer: document.getElementById('correctAns').value,
-                category: document.getElementById('defaultCategory').value || 'General'
+                category: document.getElementById('defaultCategory').value || 'Technical',
+                image_path: document.getElementById('newQImage').value.trim()
             };
 
             if (!q.question) return;
@@ -830,6 +819,7 @@ $exams = $controller->getAllExams();
             document.getElementById('optB').value = '';
             document.getElementById('optC').value = '';
             document.getElementById('optD').value = '';
+            document.getElementById('newQImage').value = '';
             document.getElementById('manualEntryForm').style.display = 'none';
         }
 
@@ -842,11 +832,15 @@ $exams = $controller->getAllExams();
 
             let html = '';
             questions.forEach((q, idx) => {
+                const optionImageCount = q.options.filter(opt => {
+                    const value = String(opt || '').trim();
+                    return /^https?:\/\/\S+$/i.test(value) || /\[\[\s*image\s*:\s*https?:\/\/[^\]]+\]\]/i.test(value);
+                }).length;
                 html += `
                     <div class="q-item">
                         <div>
                             <div class="q-text">${q.question}</div>
-                            <div class="q-meta">${q.category} • Ans: ${q.answer.toUpperCase()}</div>
+                            <div class="q-meta">${q.category} • Ans: ${q.answer.toUpperCase()}${q.image_path ? ' • Question Image: Yes' : ''}${optionImageCount ? ` • Option Images: ${optionImageCount}` : ''}</div>
                         </div>
                         <button type="button" class="btn btn-danger" style="padding:4px 8px; font-size:0.7rem;" onclick="removeQuestion(${idx})"> Remove</button>
                     </div>
@@ -895,13 +889,19 @@ $exams = $controller->getAllExams();
                     validQuestionsState = [];
                     duplicateQuestionsState = [];
 
-                    // To identify which are duplicates in the full parsed list, we check against text
-                    const duplicateTextSet = new Set(result.duplicates.map(d => d.text));
+                    // Match conflicts by backend key (text+image identity), fallback to text.
+                    const duplicateKeySet = new Set(
+                        result.duplicates.map(d => d.question_hash || d.text)
+                    );
 
                     allParsed.forEach(q => {
-                        if (duplicateTextSet.has(q.question)) {
+                        const qKey = q.question_hash || q.question;
+                        if (duplicateKeySet.has(qKey)) {
                             // Find corresponding duplicate error object to map the reason
-                            const errMeta = result.duplicates.find(d => d.text === q.question);
+                            const errMeta = result.duplicates.find(d =>
+                                (d.question_hash && q.question_hash && d.question_hash === q.question_hash) ||
+                                (!d.question_hash && d.text === q.question)
+                            );
                             q.conflict_reason = errMeta.original_exam ? `Found in ${errMeta.original_exam}` : 'Internal duplicate in upload';
                             duplicateQuestionsState.push(q);
                         } else {
@@ -1015,6 +1015,8 @@ $exams = $controller->getAllExams();
             const formData = new FormData(document.getElementById('examForm'));
             // Override with our clean resolved state
             formData.set('questions_data', JSON.stringify(validQuestionsState));
+            // User explicitly resolved the conflicts in the modal.
+            formData.set('allow_duplicates', '1');
             // Remove file from FormData so backend reads JSON only instead of re-reading file
             formData.delete('csv_file');
 
@@ -1037,11 +1039,17 @@ $exams = $controller->getAllExams();
                     const allParsed = result.parsed_questions || [];
                     validQuestionsState = [];
                     duplicateQuestionsState = [];
-                    const duplicateTextSet = new Set(result.duplicates.map(d => d.text));
+                    const duplicateKeySet = new Set(
+                        result.duplicates.map(d => d.question_hash || d.text)
+                    );
 
                     allParsed.forEach(q => {
-                        if (duplicateTextSet.has(q.question)) {
-                            const errMeta = result.duplicates.find(d => d.text === q.question);
+                        const qKey = q.question_hash || q.question;
+                        if (duplicateKeySet.has(qKey)) {
+                            const errMeta = result.duplicates.find(d =>
+                                (d.question_hash && q.question_hash && d.question_hash === q.question_hash) ||
+                                (!d.question_hash && d.text === q.question)
+                            );
                             q.conflict_reason = errMeta.original_exam ? `Found in ${errMeta.original_exam}` : 'Internal duplicate';
                             duplicateQuestionsState.push(q);
                         } else {

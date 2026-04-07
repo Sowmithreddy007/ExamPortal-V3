@@ -380,7 +380,7 @@ if (file_exists($statsFile)) {
                     <tr>
                         <th style="width: 40px;"><input type="checkbox" id="selectAll"
                                 class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"></th>
-                        <th style="width: 80px;">ID</th>
+                        <th style="width: 110px;">ID</th>
                         <th>Student Name</th>
                         <th>Email</th>
                         <th>Batch</th>
@@ -550,6 +550,11 @@ if (file_exists($statsFile)) {
 
         function getYearLabel(yearVal) {
             if (!yearVal) return '-';
+            const normalized = String(yearVal).trim();
+            if (normalized === '1') return '1st Year';
+            if (normalized === '2') return '2nd Year';
+            if (normalized === '3') return '3rd Year';
+            if (normalized === '4') return '4th Year';
             return yearMap[yearVal] || `${yearVal} (Unknown)`;
         }
 
@@ -601,7 +606,7 @@ if (file_exists($statsFile)) {
                 const result = await response.json();
 
                 if (result.success) {
-                    renderTable(result.data.data);
+                    renderTable(result.data.data, result.data);
                     updatePagination(result.data);
                 } else {
                     tableBody.innerHTML = `<tr><td colspan="7" class="text-center py-10 text-red-500">Error loading data.</td></tr>`;
@@ -611,7 +616,7 @@ if (file_exists($statsFile)) {
             }
         }
 
-        function renderTable(data) {
+        function renderTable(data, meta) {
             const tableBody = document.getElementById('tableBody');
             tableBody.innerHTML = '';
 
@@ -620,9 +625,10 @@ if (file_exists($statsFile)) {
                 return;
             }
 
-            data.forEach(user => {
+            data.forEach((user, index) => {
                 const tr = document.createElement('tr');
                 const isChecked = selectedRowIds.has(user.id.toString()) ? 'checked' : '';
+                const serialNumber = meta.total - (((meta.page - 1) * meta.limit) + index);
 
                 const batchBadge = user.batch
                     ? `<span class="bg-slate-100 text-slate-700 py-1 px-3 rounded-md text-xs font-bold border border-slate-200 shadow-sm">${user.batch}</span>`
@@ -630,7 +636,7 @@ if (file_exists($statsFile)) {
 
                 tr.innerHTML = `
                     <td><input type="checkbox" value="${user.id}" class="row-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${isChecked}></td>
-                    <td class="text-slate-500 font-mono text-xs">#${user.id}</td>
+                    <td class="text-slate-500 font-mono text-xs" title="Database ID: ${user.id}">#${serialNumber}</td>
                     <td class="font-semibold text-slate-800">${user.username}</td>
                     <td class="text-slate-500">${user.email}</td>
                     <td>${batchBadge}</td>

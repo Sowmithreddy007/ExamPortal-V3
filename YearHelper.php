@@ -12,19 +12,12 @@ class YearHelper
 
     public static function getGradYearFromLabel($label)
     {
-        $currentYear = intval(date('Y'));
-        switch ($label) {
-            case '1st Year':
-                return $currentYear + 3;
-            case '2nd Year':
-                return $currentYear + 2;
-            case '3rd Year':
-                return $currentYear + 1;
-            case '4th Year':
-                return $currentYear;
-            default:
-                return $currentYear; // Fallback
+        $parsedYear = self::parseYearValue($label);
+        if ($parsedYear !== null) {
+            return $parsedYear;
         }
+
+        return intval(date('Y')); // Fallback
     }
 
     public static function getLabelFromGradYear($gradYear)
@@ -56,6 +49,60 @@ class YearHelper
             '3rd Year' => '3rd Year',
             '4th Year' => '4th Year'
         ];
+    }
+
+    public static function parseYearValue($value)
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $rawValue = trim((string) $value);
+        if ($rawValue === '') {
+            return null;
+        }
+
+        $currentYear = intval(date('Y'));
+        $normalized = strtolower($rawValue);
+        $normalized = preg_replace('/[^a-z0-9]+/', ' ', $normalized);
+        $normalized = trim((string) $normalized);
+
+        $yearMap = [
+            '1' => $currentYear + 3,
+            '1st' => $currentYear + 3,
+            '1 year' => $currentYear + 3,
+            '1st year' => $currentYear + 3,
+            'first year' => $currentYear + 3,
+            '2' => $currentYear + 2,
+            '2nd' => $currentYear + 2,
+            '2 year' => $currentYear + 2,
+            '2nd year' => $currentYear + 2,
+            'second year' => $currentYear + 2,
+            '3' => $currentYear + 1,
+            '3rd' => $currentYear + 1,
+            '3 year' => $currentYear + 1,
+            '3rd year' => $currentYear + 1,
+            'third year' => $currentYear + 1,
+            '4' => $currentYear,
+            '4th' => $currentYear,
+            '4 year' => $currentYear,
+            '4th year' => $currentYear,
+            'fourth year' => $currentYear,
+        ];
+
+        if (isset($yearMap[$normalized])) {
+            return $yearMap[$normalized];
+        }
+
+        if (preg_match('/^\d{4}$/', $rawValue)) {
+            return intval($rawValue);
+        }
+
+        if (preg_match('/^[1-4]$/', $rawValue)) {
+            return $yearMap[$rawValue];
+        }
+
+        return null;
     }
 }
 ?>

@@ -105,6 +105,7 @@ CREATE TABLE `ExamPortal_exam_results` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
   `exam_id` int(11) DEFAULT 0,
+  `schedule_id` int(11) DEFAULT NULL,
   `exam_name` varchar(100) NOT NULL,
   `category` varchar(50) DEFAULT NULL,
   `score` int(11) NOT NULL,
@@ -112,9 +113,10 @@ CREATE TABLE `ExamPortal_exam_results` (
   `time_taken` int(11) DEFAULT 0,
   `exam_date` datetime DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `uniq_user_exam` (`user_id`, `exam_id`),
+  UNIQUE KEY `uniq_user_exam_schedule` (`user_id`, `exam_id`, `schedule_id`),
   KEY `user_id` (`user_id`),
   KEY `exam_id` (`exam_id`),
+  KEY `schedule_id` (`schedule_id`),
   KEY `category` (`category`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 

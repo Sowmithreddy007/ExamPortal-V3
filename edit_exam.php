@@ -5,6 +5,7 @@ if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'trainer
     exit();
 }
 require_once 'db.php';
+require_once 'QuestionMediaHelper.php';
 
 $exam_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $message = "";
@@ -47,7 +48,8 @@ if (isset($_POST['add_question'])) {
     }
 
     $stmt = $conn->prepare("INSERT INTO ExamPortal_exam_questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_answer, category, sort_order, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-    $stmt->bind_param("issssssiss", $exam_id, $text, $op_a, $op_b, $op_c, $op_d, $ans, '', $order, $image_path);
+    $emptyCategory = '';
+    $stmt->bind_param("isssssssis", $exam_id, $text, $op_a, $op_b, $op_c, $op_d, $ans, $emptyCategory, $order, $image_path);
     $stmt->execute();
     header("Location: edit_exam.php?id=$exam_id&msg=added");
     exit();
@@ -65,11 +67,15 @@ if (isset($_GET['delete_q'])) {
 if (isset($_POST['update_question'])) {
     $q_id = intval($_POST['q_id']);
     $text = $_POST['q_text'];
+    $op_a = $_POST['op_a'];
+    $op_b = $_POST['op_b'];
+    $op_c = $_POST['op_c'];
+    $op_d = $_POST['op_d'];
     $ans = $_POST['correct'];
     $order = intval($_POST['order']);
 
-    $stmt = $conn->prepare("UPDATE ExamPortal_exam_questions SET question_text=?, correct_answer=?, sort_order=? WHERE id=? AND exam_id=?");
-    $stmt->bind_param("ssiii", $text, $ans, $order, $q_id, $exam_id);
+    $stmt = $conn->prepare("UPDATE ExamPortal_exam_questions SET question_text=?, option_a=?, option_b=?, option_c=?, option_d=?, correct_answer=?, sort_order=? WHERE id=? AND exam_id=?");
+    $stmt->bind_param("ssssssiii", $text, $op_a, $op_b, $op_c, $op_d, $ans, $order, $q_id, $exam_id);
     $stmt->execute();
     header("Location: edit_exam.php?id=$exam_id&msg=updated_q");
     exit();
@@ -203,14 +209,15 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
                 <form method="POST" enctype="multipart/form-data">
                     <label>Question Text</label>
                     <input type="text" name="q_text" required placeholder="Enter question...">
+                    <p style="margin:-4px 0 12px; color:#64748b; font-size:0.85rem;">For image options, paste the Google Drive link directly, or use <code>Option text [[image:https://drive.google.com/...]]</code>.</p>
 
                     <div class="row">
-                        <div class="col"><input type="text" name="op_a" placeholder="Option A" required></div>
-                        <div class="col"><input type="text" name="op_b" placeholder="Option B" required></div>
+                        <div class="col"><input type="text" name="op_a" placeholder="Option A text or Google Drive image link" required></div>
+                        <div class="col"><input type="text" name="op_b" placeholder="Option B text or Google Drive image link" required></div>
                     </div>
                     <div class="row">
-                        <div class="col"><input type="text" name="op_c" placeholder="Option C" required></div>
-                        <div class="col"><input type="text" name="op_d" placeholder="Option D" required></div>
+                        <div class="col"><input type="text" name="op_c" placeholder="Option C text or Google Drive image link" required></div>
+                        <div class="col"><input type="text" name="op_d" placeholder="Option D text or Google Drive image link" required></div>
                     </div>
 
                     <div class="form-group">
@@ -266,6 +273,43 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
                                             <img src="<?php echo htmlspecialchars($imageSrc); ?>" alt="Related image" loading="lazy" onerror="this.style.display='none';" style="max-width: 160px; max-height: 120px; border:1px solid #e2e8f0; border-radius:6px;" />
                                         </div>
                                     <?php endif; ?>
+
+                                    <div class="row">
+                                        <div class="col">
+                                            <label style="font-size:0.8rem">Option A</label>
+                                            <input type="text" name="op_a" value="<?php echo htmlspecialchars($q['option_a']); ?>">
+                                            <?php $optionAContent = QuestionMediaHelper::parseOptionContent($q['option_a']); ?>
+                                            <?php if (!empty($optionAContent['image'])): ?>
+                                                <img src="<?php echo htmlspecialchars($optionAContent['image']); ?>" alt="Option A preview" loading="lazy" onerror="this.style.display='none';" style="max-width: 120px; max-height: 90px; border:1px solid #e2e8f0; border-radius:6px;" />
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="col">
+                                            <label style="font-size:0.8rem">Option B</label>
+                                            <input type="text" name="op_b" value="<?php echo htmlspecialchars($q['option_b']); ?>">
+                                            <?php $optionBContent = QuestionMediaHelper::parseOptionContent($q['option_b']); ?>
+                                            <?php if (!empty($optionBContent['image'])): ?>
+                                                <img src="<?php echo htmlspecialchars($optionBContent['image']); ?>" alt="Option B preview" loading="lazy" onerror="this.style.display='none';" style="max-width: 120px; max-height: 90px; border:1px solid #e2e8f0; border-radius:6px;" />
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col">
+                                            <label style="font-size:0.8rem">Option C</label>
+                                            <input type="text" name="op_c" value="<?php echo htmlspecialchars($q['option_c']); ?>">
+                                            <?php $optionCContent = QuestionMediaHelper::parseOptionContent($q['option_c']); ?>
+                                            <?php if (!empty($optionCContent['image'])): ?>
+                                                <img src="<?php echo htmlspecialchars($optionCContent['image']); ?>" alt="Option C preview" loading="lazy" onerror="this.style.display='none';" style="max-width: 120px; max-height: 90px; border:1px solid #e2e8f0; border-radius:6px;" />
+                                            <?php endif; ?>
+                                        </div>
+                                        <div class="col">
+                                            <label style="font-size:0.8rem">Option D</label>
+                                            <input type="text" name="op_d" value="<?php echo htmlspecialchars($q['option_d']); ?>">
+                                            <?php $optionDContent = QuestionMediaHelper::parseOptionContent($q['option_d']); ?>
+                                            <?php if (!empty($optionDContent['image'])): ?>
+                                                <img src="<?php echo htmlspecialchars($optionDContent['image']); ?>" alt="Option D preview" loading="lazy" onerror="this.style.display='none';" style="max-width: 120px; max-height: 90px; border:1px solid #e2e8f0; border-radius:6px;" />
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="col" style="flex: 1;">
                                     <label style="font-size:0.8rem">Correct</label>

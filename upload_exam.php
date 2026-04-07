@@ -8,11 +8,12 @@ require_once 'db.php';
 
 // CSV template download endpoint
 if (isset($_GET['download_template'])) {
-    header('Content-Type: text/csv');
-    header('Content-Disposition: attachment; filename="exam_upload_template.csv"');
-    echo "s.no,Question Text,Image File,Option A,Option B,Option C,Option D,Correct Option,Difficulty Level\n";
-    echo "1,What is 2+2?,,3,4,5,6,b,Easy\n";
-    echo "2,Identify the icon?,star.png,Star,Heart,Circle,Square,a,Medium\n";
+    header('Content-Type: text/plain; charset=UTF-8');
+    header('Content-Disposition: attachment; filename="exam_upload_template.gift"');
+    echo "// GIFT template with optional Google Drive image links\n";
+    echo "// Image syntax: [[image:https://drive.google.com/...]]\n\n";
+    echo "::Q1:: What is 2+2? {~3 =4 ~5 ~6} #difficulty: Easy\n\n";
+    echo "::Q2:: Identify the icon? [[image:https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing]] {=Star ~Heart ~Circle ~Square} #difficulty: Medium\n";
     exit;
 }
 
@@ -20,6 +21,10 @@ if (isset($_GET['download_template'])) {
 $colCheck = $conn->query("SHOW COLUMNS FROM ExamPortal_exam_questions LIKE 'image_path'");
 if ($colCheck && $colCheck->num_rows == 0) {
     $conn->query("ALTER TABLE ExamPortal_exam_questions ADD COLUMN image_path VARCHAR(255) DEFAULT NULL");
+}
+$difficultyColCheck = $conn->query("SHOW COLUMNS FROM ExamPortal_exam_questions LIKE 'difficulty_level'");
+if ($difficultyColCheck && $difficultyColCheck->num_rows == 0) {
+    $conn->query("ALTER TABLE ExamPortal_exam_questions ADD COLUMN difficulty_level VARCHAR(20) DEFAULT 'Medium'");
 }
 
 $message = "";
@@ -95,10 +100,238 @@ function downloadRemoteImageFromUrl($imgSpec, $uploadDir)
     return 'uploads/question_images/' . $imageFilename;
 }
 
+function extractGoogleDriveFileId($url)
+{
+    $url = trim((string) $url);
+    if ($url === '') {
+        return null;
+    }
+
+    if (preg_match('~/(?:file/d|thumbnail)\s*/\s*([a-zA-Z0-9_-]{10,})~x', $url, $matches)) {
+        return $matches[1];
+    }
+
+    $parts = parse_url($url);
+    if (!is_array($parts)) {
+        return null;
+    }
+
+    $query = [];
+    if (!empty($parts['query'])) {
+        parse_str($parts['query'], $query);
+    }
+
+    if (!empty($query['id']) && preg_match('/^[a-zA-Z0-9_-]{10,}$/', $query['id'])) {
+        return $query['id'];
+    }
+
+    return null;
+}
+
+function convertGoogleDriveToDirectImageUrl($url)
+{
+    $url = trim((string) $url);
+    if ($url === '' || !preg_match('/drive\.google\.com|docs\.google\.com/i', $url)) {
+        return null;
+    }
+
+    $fileId = extractGoogleDriveFileId($url);
+    if ($fileId === null) {
+        return null;
+    }
+
+    return 'https://drive.google.com/uc?export=view&id=' . rawurlencode($fileId);
+}
+
+function parseGiftChoices($choiceSpec)
+{
+    $choiceSpec = trim((string) $choiceSpec);
+    $len = strlen($choiceSpec);
+    $choices = [];
+    $currentMarker = null;
+    $buffer = '';
+    $escaped = false;
+    $inHtmlTag = false;
+    $htmlQuote = null;
+
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $choiceSpec[$i];
+
+        if ($escaped) {
+            $buffer .= $ch;
+            $escaped = false;
+            continue;
+        }
+
+        if ($ch === '\\') {
+            $escaped = true;
+            $buffer .= $ch;
+            continue;
+        }
+
+        if ($inHtmlTag) {
+            if (($ch === '"' || $ch === "'")) {
+                if ($htmlQuote === $ch) {
+                    $htmlQuote = null;
+                } elseif ($htmlQuote === null) {
+                    $htmlQuote = $ch;
+                }
+            } elseif ($ch === '>' && $htmlQuote === null) {
+                $inHtmlTag = false;
+            }
+        } elseif ($ch === '<') {
+            $inHtmlTag = true;
+        }
+
+        $prevChar = $i > 0 ? $choiceSpec[$i - 1] : '';
+        $isChoiceMarker = ($ch === '=' || $ch === '~')
+            && !$inHtmlTag
+            && ($i === 0 || preg_match('/\s/', $prevChar));
+
+        if ($isChoiceMarker) {
+            if ($currentMarker !== null) {
+                $text = trim($buffer);
+                if ($text !== '') {
+                    $text = preg_replace('/#.*$/s', '', $text);
+                    $choices[] = [
+                        'text' => trim($text),
+                        'is_correct' => ($currentMarker === '=')
+                    ];
+                }
+            }
+            $currentMarker = $ch;
+            $buffer = '';
+            continue;
+        }
+
+        $buffer .= $ch;
+    }
+
+    if ($currentMarker !== null) {
+        $text = trim($buffer);
+        if ($text !== '') {
+            $text = preg_replace('/#.*$/s', '', $text);
+            $choices[] = [
+                'text' => trim($text),
+                'is_correct' => ($currentMarker === '=')
+            ];
+        }
+    }
+
+    return $choices;
+}
+
+function parseGiftQuestions($filePath, $defaultCategory, $uploadedImages, $uploadDir)
+{
+    $content = @file_get_contents($filePath);
+    if (!is_string($content) || trim($content) === '') {
+        return [];
+    }
+
+    $content = preg_replace('/^\xEF\xBB\xBF/', '', $content);
+    $content = str_replace(["\r\n", "\r"], "\n", $content);
+    $blocks = preg_split("/\n\s*\n/", $content);
+    $questions = [];
+
+    foreach ($blocks as $block) {
+        $block = trim((string) $block);
+        if ($block === '' || strpos($block, '//') === 0 || stripos($block, '$CATEGORY:') === 0) {
+            continue;
+        }
+
+        if (preg_match('/^::[^:]+::\s*(.*)$/s', $block, $mTitle)) {
+            $block = trim($mTitle[1]);
+        }
+
+        if (!preg_match('/^(.*)\{(.*)\}(.*)$/s', $block, $m)) {
+            continue;
+        }
+
+        $questionText = trim($m[1]);
+        $choiceSpec = trim($m[2]);
+        $tailSpec = trim($m[3]);
+        $category = $defaultCategory;
+        $difficulty = 'Medium';
+        if (preg_match('/#\s*difficulty\s*:\s*([^\n#]+)/i', $tailSpec, $diffMatch)) {
+            $diff = strtolower(trim($diffMatch[1]));
+            $difficulty = ($diff === 'easy' || $diff === 'medium' || $diff === 'hard') ? ucfirst($diff) : 'Medium';
+        } elseif (preg_match('/#\s*category\s*:\s*([^\n#]+)/i', $tailSpec, $catMatch)) {
+            // Backward compatibility for old files that still use #category.
+            $cat = strtolower(trim($catMatch[1]));
+            $difficulty = ($cat === 'easy' || $cat === 'medium' || $cat === 'hard') ? ucfirst($cat) : 'Medium';
+        }
+
+        $imgSpec = '';
+        if (preg_match('/\[\[\s*image\s*:\s*(https?:\/\/[^\]\s]+)[^\]]*\]\]/i', $questionText, $imgMatch)) {
+            $imgSpec = trim($imgMatch[1]);
+        }
+
+        $questionText = trim(preg_replace('/\[\[\s*image\s*:\s*[^\]]+\s*\]\]/i', '', $questionText));
+        if ($questionText === '') {
+            continue;
+        }
+
+        $choices = parseGiftChoices($choiceSpec);
+        if (count($choices) < 2) {
+            continue;
+        }
+
+        $options = [];
+        $correctIndex = null;
+        foreach ($choices as $choice) {
+            if (count($options) >= 4) {
+                break;
+            }
+            $options[] = trim(str_replace(['\\~', '\\=', '\\{', '\\}', '\\#', '\\:'], ['~', '=', '{', '}', '#', ':'], $choice['text']));
+            if ($choice['is_correct']) {
+                $correctIndex = count($options) - 1;
+            }
+        }
+
+        if ($correctIndex === null) {
+            continue;
+        }
+
+        while (count($options) < 4) {
+            $options[] = '';
+        }
+
+        $imagePath = null;
+        $imgSpec = normalizeImageSpec($imgSpec);
+        if ($imgSpec !== '') {
+            $directDriveUrl = convertGoogleDriveToDirectImageUrl($imgSpec);
+            if ($directDriveUrl !== null) {
+                $imgSpec = $directDriveUrl;
+            }
+
+            if (preg_match('/^https?:\/\//i', $imgSpec)) {
+                $imagePath = downloadRemoteImageFromUrl($imgSpec, $uploadDir);
+                if ($imagePath === null) {
+                    $imagePath = $imgSpec;
+                }
+            } elseif (isset($uploadedImages[$imgSpec])) {
+                $imagePath = $uploadedImages[$imgSpec];
+            }
+        }
+
+        $answers = ['a', 'b', 'c', 'd'];
+        $questions[] = [
+            'question' => $questionText,
+            'options' => $options,
+            'answer' => $answers[$correctIndex] ?? 'a',
+            'category' => $category,
+            'difficulty' => $difficulty,
+            'image_path' => $imagePath
+        ];
+    }
+
+    return $questions;
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $title = $_POST['title'] ?? '';
     $duration = intval($_POST['duration'] ?? 20);
-    $category_tag = $_POST['category_tag'] ?? 'General';
+    $category_tag = $_POST['category_tag'] ?? 'Technical';
 
     if (empty($title)) {
         $message = "Exam title is required.";
@@ -130,9 +363,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
         $file = $_FILES['csv_file']['tmp_name'];
-        $handle = fopen($file, "r");
+        $giftQuestions = parseGiftQuestions($file, $category_tag, $uploadedImages, $uploadDir);
 
-        if ($handle) {
+        if (!empty($giftQuestions)) {
             // Create Exam Entry
             $stmt = $conn->prepare("INSERT INTO ExamPortal_exams (title, duration_minutes, created_by) VALUES (?, ?, ?)");
             $trainer_id = $_SESSION['user_id'] ?? 1; // Fallback to 1 if not set
@@ -142,70 +375,32 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $exam_id = $conn->insert_id;
                 $stmt->close();
 
-                // Parse CSV
-                // Format: s.no, Question Text, Image File, Option A, Option B, Option C, Option D, Correct Option, Difficulty Level
-                $row_count = 0;
                 $success_count = 0;
-
-                $sql_q = "INSERT INTO ExamPortal_exam_questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_answer, category, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                $sql_q = "INSERT INTO ExamPortal_exam_questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_answer, category, difficulty_level, image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
                 $stmt_q = $conn->prepare($sql_q);
 
-                while (($data = fgetcsv($handle, 1000, ",", "\"", "\\")) !== FALSE) {
-                    $row_count++;
+                foreach ($giftQuestions as $q) {
+                    $q_text = $q['question'];
+                    $opt_a = $q['options'][0] ?? '';
+                    $opt_b = $q['options'][1] ?? '';
+                    $opt_c = $q['options'][2] ?? '';
+                    $opt_d = $q['options'][3] ?? '';
+                    $ans = strtolower($q['answer'] ?? 'a');
+                    $cat = $q['category'] ?? $category_tag;
+                    $difficulty = $q['difficulty'] ?? 'Medium';
+                    $image_path = $q['image_path'] ?? null;
 
-                    // Skip empty rows
-                    if (empty(array_filter($data)))
-                        continue;
-
-                    // Remove BOM from first column for first row
-                    if ($row_count === 1) {
-                        $data[0] = preg_replace('/[\x00-\x1F\x80-\xFF]/', '', $data[0]);
-                    }
-
-                    // Check for header row
-                    if ($row_count === 1 && stripos(trim($data[1] ?? ''), 'Question Text') !== false) {
+                    if (!in_array($ans, ['a', 'b', 'c', 'd'], true)) {
                         continue;
                     }
 
-                    if (count($data) < 8)
-                        continue;
-
-                    $q_text = trim($data[1] ?? '');
-                    $imgSpec = normalizeImageSpec($data[2] ?? '');
-                    $opt_a = trim($data[3] ?? '');
-                    $opt_b = trim($data[4] ?? '');
-                    $opt_c = trim($data[5] ?? '');
-                    $opt_d = trim($data[6] ?? '');
-                    $ans = strtolower(trim($data[7] ?? ''));
-                    $cat = isset($data[8]) && $data[8] !== '' ? trim($data[8]) : $category_tag;
-                    $image_path = null;
-
-                    if (!empty($imgSpec)) {
-                        if (preg_match('/^https?:\/\//i', $imgSpec)) {
-                            $image_path = downloadRemoteImageFromUrl($imgSpec, $uploadDir);
-                            if ($image_path === null) {
-                                // Keep direct URL if downloadable storage fails but URL is still valid.
-                                $image_path = $imgSpec;
-                            }
-                        } elseif (isset($uploadedImages[$imgSpec])) {
-                            $image_path = $uploadedImages[$imgSpec];
-                        } elseif (file_exists($uploadDir . '/' . $imgSpec)) {
-                            $image_path = 'uploads/question_images/' . basename($imgSpec);
-                        }
-                    }
-
-                    if (!in_array($ans, ['a', 'b', 'c', 'd']))
-                        continue;
-
-                    $stmt_q->bind_param("issssssss", $exam_id, $q_text, $opt_a, $opt_b, $opt_c, $opt_d, $ans, $cat, $image_path);
+                    $stmt_q->bind_param("isssssssss", $exam_id, $q_text, $opt_a, $opt_b, $opt_c, $opt_d, $ans, $cat, $difficulty, $image_path);
                     if ($stmt_q->execute()) {
                         $success_count++;
                     }
                 }
 
-                fclose($handle);
                 $stmt_q->close();
-
                 $message = "Exam '$title' created successfully with $success_count questions!";
                 $messageType = "success";
             } else {
@@ -213,11 +408,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $messageType = "error";
             }
         } else {
-            $message = "Could not open file.";
+            $message = "Could not parse any valid GIFT questions from the uploaded file.";
             $messageType = "error";
         }
     } else {
-        $message = "Please upload a valid CSV file.";
+        $message = "Please upload a valid GIFT file.";
         $messageType = "error";
     }
 }
@@ -390,7 +585,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <div class="main">
         <div class="header">
             <h1>Create New Exam 📤</h1>
-            <p>Upload a CSV file to bulk import questions.</p>
+            <p>Upload a GIFT file to bulk import questions.</p>
         </div>
 
         <?php if ($message): ?>
@@ -403,7 +598,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <div style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h2 style="margin:0;">Create Exam</h2>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <a href="sample_question_upload.csv" class="btn" style="background:#10B981; margin:0;" download>
+                    <a href="sample_question_upload.gift" class="btn" style="background:#10B981; margin:0;" download>
                         <i class="ph-bold ph-download-simple"></i> Download Static Template
                     </a>
                     <a href="upload_exam.php?download_template=1" class="btn" style="background:#0486d5; margin:0;" download>
@@ -424,40 +619,40 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 </div>
 
                 <div class="form-group">
-                    <label>Default Category (Tag)</label>
-                    <input type="text" name="category_tag" class="form-control" placeholder="e.g. Technical">
+                    <label>Default Category</label>
+                    <select name="category_tag" class="form-control" required>
+                        <option value="Technical">Technical</option>
+                        <option value="Aptitude">Aptitude</option>
+                        <option value="Verbal">Verbal</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Upload CSV File</label>
-                    <input type="file" name="csv_file" class="form-control" accept=".csv" required
+                    <label>Upload GIFT File</label>
+                    <input type="file" name="csv_file" class="form-control" accept=".gift,.txt,.quiz" required
                         style="padding: 10px;">
-                    <small style="color: #64748b; margin-top: 5px; display: block;">Only .csv files allowed.</small>
+                    <small style="color: #64748b; margin-top: 5px; display: block;">Allowed: .gift, .txt, .quiz</small>
                 </div>
 
                 <div class="form-group">
                     <label>Upload Optional Question Images</label>
                     <input type="file" name="image_files[]" class="form-control" accept="image/*" multiple
                         style="padding: 10px;">
-                    <small style="color: #64748b; margin-top: 5px; display: block;">If you have images for questions, upload all here and refer to filenames in CSV.</small>
+                    <small style="color: #64748b; margin-top: 5px; display: block;">Optional local images are still supported, but preferred image links in GIFT are Google Drive links.</small>
                 </div>
 
                 <button type="submit" class="btn">Create Exam & Import Questions</button>
             </form>
 
             <div class="csv-guide">
-                <strong>📝 CSV Format Guide:</strong><br>
-                Your CSV file should have the following columns in order (no header required, or use 'Question Text' as
-                first header):<br><br>
-                <code>s.no, Question Text, Image File, Option A, Option B, Option C, Option D, Correct Option, Difficulty Level</code>
+                <strong>📝 GIFT Format Guide:</strong><br>
+                Use GIFT blocks with one correct option prefixed by <code>=</code> and wrong options prefixed by <code>~</code>.<br><br>
+                <code>::Question Title:: Question text [[image:GOOGLE_DRIVE_LINK]] {=Correct ~Option2 ~Option3 ~Option4} #difficulty: Medium</code>
                 <br><br>
-                <em>Sample row without image:</em><br>
-                <code>1, What is 2+2?, , 3, 4, 5, 6, b, Easy</code><br>
-                <em>Sample row with image:</em><br>
-                <code>2, Identify the object in the picture?, car-01.png, Car, Bike, Boat, Plane, a, Medium</code><br>
-                <br>
-                <em>Or, use an image URL in the 3rd column to auto-download:</em><br>
-                <code>3, What is this landmark?, https://example.com/eiffel.jpg, Eiffel Tower, Statue of Liberty, Big Ben, Colosseum, a, Hard</code>
+                <em>Sample without image:</em><br>
+                <code>::Q1:: What is 2+2? {~3 =4 ~5 ~6} #difficulty: Easy</code><br>
+                <em>Sample with Google Drive image:</em><br>
+                <code>::Q2:: Identify the object? [[image:https://drive.google.com/file/d/FILE_ID/view?usp=sharing]] {=Car ~Bike ~Boat ~Plane} #difficulty: Medium</code><br>
             </div>
         </div>
     </div>

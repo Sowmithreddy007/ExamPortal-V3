@@ -73,6 +73,36 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
         ];
     }
 
+    function getScheduledExamEndTime($conn, $examId, $batch, $year, $scheduleId = 0)
+    {
+        if ($scheduleId > 0) {
+            $stmt = $conn->prepare("SELECT end_time
+                                    FROM ExamPortal_exam_schedules
+                                    WHERE id = ? AND exam_id = ? AND batch_name = ? AND grad_year = ? AND is_active = 1
+                                    LIMIT 1");
+        } else {
+            $stmt = $conn->prepare("SELECT end_time
+                                    FROM ExamPortal_exam_schedules
+                                    WHERE exam_id = ? AND batch_name = ? AND grad_year = ? AND is_active = 1
+                                    ORDER BY end_time DESC
+                                    LIMIT 1");
+        }
+        if (!$stmt) {
+            return null;
+        }
+
+        if ($scheduleId > 0) {
+            $stmt->bind_param("iisi", $scheduleId, $examId, $batch, $year);
+        } else {
+            $stmt->bind_param("isi", $examId, $batch, $year);
+        }
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        return $row['end_time'] ?? null;
+    }
+
     // Fetch User Batch/Year
     $u_id = $_SESSION['user_id'];
     $batch = 'A';
@@ -95,8 +125,10 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
     // Build category-wise leaderboard sections using the most recent exam per category.
     $categoryLeaderboards = [];
     $seenCategoryKeys = [];
+    $hasPendingRankingWindows = false;
+    $rankingVisibilityByExam = [];
 
-    $recentSql = "SELECT r.exam_id, r.category, r.exam_name, e.title AS dynamic_exam_title, r.exam_date
+    $recentSql = "SELECT r.exam_id, r.schedule_id, r.category, r.exam_name, e.title AS dynamic_exam_title, r.exam_date
                   FROM ExamPortal_exam_results r
                   JOIN ExamPortal_engine_user u ON r.user_id = u.id
                   LEFT JOIN ExamPortal_exams e ON r.exam_id = e.id
@@ -117,11 +149,24 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
             }
 
             $examId = intval($row['exam_id'] ?? 0);
+            $scheduleId = intval($row['schedule_id'] ?? 0);
             if ($examId <= 0) {
                 continue;
             }
 
-            $top = $rankingService->getTopN($examId, $batch, $year, 3);
+            if (strpos((string) ($row['category'] ?? ''), 'dynamic_') === 0) {
+                $visibilityKey = $examId . '_' . $scheduleId;
+                if (!array_key_exists($visibilityKey, $rankingVisibilityByExam)) {
+                    $endTime = getScheduledExamEndTime($conn, $examId, $batch, intval($year), $scheduleId);
+                    $rankingVisibilityByExam[$visibilityKey] = empty($endTime) || strtotime((string) $endTime) <= time();
+                }
+                if (!$rankingVisibilityByExam[$visibilityKey]) {
+                    $hasPendingRankingWindows = true;
+                    continue;
+                }
+            }
+
+            $top = $rankingService->getTopN($examId, $batch, $year, 3, $scheduleId);
             if (empty($top)) {
                 continue;
             }
@@ -164,7 +209,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
             <div
                 style="background:#ecfdf5; color:#065f46; padding:15px; border-radius:8px; margin: 20px 0; border:1px solid #a7f3d0;">
                 <strong>Attempt Limit Reached.</strong>
-                <span> You can take each exam only once.</span>
+                <span> You can take each scheduled exam slot only once.</span>
             </div>
         <?php endif; ?>
         <?php if (isset($_GET['error']) && $_GET['error'] == 'processing_results'): ?>
@@ -177,6 +222,13 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
 
         <div style="margin-top: 40px;" class="fade-in">
             <h3 style="margin-bottom: 20px; color: var(--text-primary);">🏆 Top Performers By Category</h3>
+            <?php if ($hasPendingRankingWindows): ?>
+                <div
+                    style="background:#fffbeb; color:#92400e; padding:12px 14px; border-radius:8px; margin-bottom:12px; border:1px solid #fde68a;">
+                    <strong>Ranking Notice:</strong>
+                    <span> Rankings for active scheduled exams are shown only after the exam end time.</span>
+                </div>
+            <?php endif; ?>
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
                 <?php if (!empty($categoryLeaderboards)): ?>
                     <?php foreach ($categoryLeaderboards as $section): ?>
