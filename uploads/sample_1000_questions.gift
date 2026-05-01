@@ -1,0 +1,2000 @@
+::Q1:: What is the time complexity of binary search? {~O(n) =O(log n) ~O(n^2) ~O(1)} #difficulty: Medium #category: Technical
+
+::Q2:: Which data structure uses FIFO? {~Stack =Queue ~Tree ~Graph} #difficulty: Easy #category: Data Structures
+
+::Q3:: What does CPU stand for? {=Central Processing Unit ~Central Program Unit ~Computer Processing Unit ~Central Processor Utility} #difficulty: Easy #category: Technical
+
+::Q4:: What is 25% of 200? {~25 =50 ~75 ~100} #difficulty: Easy #category: Aptitude
+
+::Q5:: Find the next number: 2, 6, 12, 20, ? {~28 =30 ~32 ~24} #difficulty: Medium #category: Aptitude
+
+::Q6:: Choose the correct synonym of Abundant {~Scarce =Plentiful ~Rare ~Tiny} #difficulty: Easy #category: Verbal
+
+::Q7:: If all roses are flowers, and some flowers fade quickly, then: {~All roses fade =Some roses may fade ~No roses fade ~Roses never fade} #difficulty: Medium #category: Logical Reasoning
+
+::Q8:: Which protocol is used for email? {~FTP =SMTP ~HTTP ~SNMP} #difficulty: Easy #category: Networking
+
+::Q9:: What is normalization in DBMS? {~Adding redundancy =Removing redundancy ~Creating indexes ~Deleting tables} #difficulty: Medium #category: DBMS
+
+::Q10:: Which OS kernel type does Linux use? {~Microkernel =Monolithic ~Hybrid ~Exokernel} #difficulty: Medium #category: Operating Systems
+
+::Q11:: What is the full form of SQL? {=Structured Query Language ~Simple Query Language ~Sequential Query Language ~Standard Query Language} #difficulty: Easy #category: DBMS
+
+::Q12:: What is the value of pi (approx)? {=3.14 ~2.71 ~1.61 ~4.20} #difficulty: Easy #category: Aptitude
+
+::Q13:: Which is the largest planet? {~Earth ~Mars =Jupiter ~Saturn} #difficulty: Easy #category: General Knowledge
+
+::Q14:: What does HTML stand for? {=Hyper Text Markup Language ~High Tech Modern Language ~Hyper Transfer Markup Language ~Home Tool Markup Language} #difficulty: Easy #category: Technical
+
+::Q15:: Who invented the telephone? {~Edison =Bell ~Tesla ~Newton} #difficulty: Easy #category: General Knowledge
+
+::Q16:: What is a deadlock in OS? {~Fast execution =Circular wait condition ~Memory overflow ~CPU idle state} #difficulty: Hard #category: Operating Systems
+
+::Q17:: What is polymorphism? {~One form =Many forms ~No form ~Two forms} #difficulty: Medium #category: Software Engineering
+
+::Q18:: What layer does IP work at? {~Application ~Transport =Network ~Data Link} #difficulty: Medium #category: Networking
+
+::Q19:: What is a primary key? {~Any column =Unique identifier ~Foreign reference ~Index only} #difficulty: Easy #category: DBMS
+
+::Q20:: What is Big O notation for? {~Memory usage =Time complexity analysis ~Code formatting ~Variable naming} #difficulty: Medium #category: Data Structures
+
+::Q21:: Find the value of (7 + 27) x 2 {~70 ~66 ~72 =68} #difficulty: Medium #category: Data Structures
+
+::Q22:: What is 16% of 390? {=62 ~64 ~60 ~68} #difficulty: Medium #category: Aptitude
+
+::Q23:: Solve: 35 + 12 - 3 {~45 =44 ~43 ~46} #difficulty: Medium #category: Software Engineering
+
+::Q24:: What is 3 + 20? {~25 =23 ~22 ~30} #difficulty: Easy #category: Technical
+
+::Q25:: What is 14 x 5? {~79 ~63 ~81 =70} #difficulty: Easy #category: Data Structures
+
+::Q26:: If x = 24, what is x + 4? {~29 =28 ~27 ~31} #difficulty: Hard #category: Aptitude
+
+::Q27:: What is 42 mod 40? {~3 ~4 =2 ~5} #difficulty: Easy #category: Networking
+
+::Q28:: What is the square of 21? {=441 ~462 ~420 ~442} #difficulty: Easy #category: Operating Systems
+
+::Q29:: Find the value of (12 + 20) x 2 {~66 ~62 =64 ~68} #difficulty: Medium #category: Logical Reasoning
+
+::Q30:: What is 37% of 340? {=125 ~129 ~122 ~134} #difficulty: Medium #category: Networking
+
+::Q31:: Solve: 31 + 43 - 9 {~68 ~66 =67 ~69} #difficulty: Hard #category: Software Engineering
+
+::Q32:: What is 42 + 4? {=46 ~50 ~44 ~52} #difficulty: Medium #category: General Knowledge
+
+::Q33:: What is 49 x 22? {~1082 =1078 ~1073 ~1092} #difficulty: Easy #category: Networking
+
+::Q34:: If x = 34, what is x + 40? {~75 =74 ~73 ~77} #difficulty: Hard #category: Data Structures
+
+::Q35:: What is 5 mod 46? {~6 ~7 =5 ~8} #difficulty: Hard #category: Operating Systems
+
+::Q36:: What is the square of 9? {=81 ~90 ~72 ~82} #difficulty: Easy #category: Logical Reasoning
+
+::Q37:: Find the value of (38 + 39) x 2 {~156 ~152 ~158 =154} #difficulty: Medium #category: Operating Systems
+
+::Q38:: What is 39% of 330? {=128 ~130 ~125 ~134} #difficulty: Easy #category: Data Structures
+
+::Q39:: Solve: 24 + 27 - 4 {=50 ~51 ~49 ~52} #difficulty: Hard #category: Networking
+
+::Q40:: What is 9 + 10? {~20 ~16 ~25 =19} #difficulty: Medium #category: Logical Reasoning
+
+::Q41:: What is 36 x 12? {~439 ~428 =432 ~447} #difficulty: Medium #category: Aptitude
+
+::Q42:: If x = 45, what is x + 11? {~57 ~55 ~59 =56} #difficulty: Easy #category: Operating Systems
+
+::Q43:: What is 40 mod 4? {~1 ~2 ~3 =0} #difficulty: Hard #category: Technical
+
+::Q44:: What is the square of 22? {~506 ~462 =484 ~485} #difficulty: Easy #category: Data Structures
+
+::Q45:: Find the value of (11 + 43) x 2 {~110 ~106 ~112 =108} #difficulty: Medium #category: Verbal
+
+::Q46:: What is 44% of 360? {=158 ~163 ~157 ~165} #difficulty: Medium #category: General Knowledge
+
+::Q47:: Solve: 23 + 1 - 5 {~22 ~20 =21 ~23} #difficulty: Easy #category: Logical Reasoning
+
+::Q48:: What is 32 + 30? {~63 ~60 ~69 =62} #difficulty: Easy #category: Technical
+
+::Q49:: What is 32 x 45? {~1441 ~1434 ~1454 =1440} #difficulty: Easy #category: Verbal
+
+::Q50:: If x = 10, what is x + 42? {~53 ~51 =52 ~55} #difficulty: Easy #category: Logical Reasoning
+
+::Q51:: What is 30 mod 48? {~31 ~32 =30 ~33} #difficulty: Easy #category: Technical
+
+::Q52:: What is the square of 21? {~462 ~420 ~442 =441} #difficulty: Hard #category: DBMS
+
+::Q53:: Find the value of (6 + 49) x 2 {~112 ~108 =110 ~114} #difficulty: Easy #category: Operating Systems
+
+::Q54:: What is 5% of 90? {~7 ~3 ~12 =4} #difficulty: Hard #category: Data Structures
+
+::Q55:: Solve: 34 + 42 - 10 {=71 ~72 ~70 ~73} #difficulty: Medium #category: Logical Reasoning
+
+::Q56:: What is 1 + 37? {~43 ~36 ~47 =38} #difficulty: Medium #category: General Knowledge
+
+::Q57:: What is 29 x 11? {~328 =319 ~311 ~333} #difficulty: Hard #category: Networking
+
+::Q58:: If x = 41, what is x + 26? {=67 ~68 ~66 ~70} #difficulty: Easy #category: Networking
+
+::Q59:: What is 30 mod 48? {~31 ~32 =30 ~33} #difficulty: Medium #category: Aptitude
+
+::Q60:: What is the square of 35? {~1260 ~1190 ~1226 =1225} #difficulty: Hard #category: Networking
+
+::Q61:: Find the value of (46 + 40) x 2 {~174 ~170 ~176 =172} #difficulty: Hard #category: Networking
+
+::Q62:: What is 10% of 90? {~13 ~8 ~18 =9} #difficulty: Easy #category: General Knowledge
+
+::Q63:: Solve: 29 + 3 - 10 {=29 ~30 ~28 ~31} #difficulty: Easy #category: General Knowledge
+
+::Q64:: What is 43 + 13? {=56 ~58 ~53 ~66} #difficulty: Medium #category: Verbal
+
+::Q65:: What is 26 x 26? {~683 ~672 =676 ~691} #difficulty: Hard #category: Networking
+
+::Q66:: If x = 33, what is x + 35? {~69 =68 ~67 ~71} #difficulty: Hard #category: Aptitude
+
+::Q67:: What is 50 mod 1? {~1 ~2 ~3 =0} #difficulty: Hard #category: Software Engineering
+
+::Q68:: What is the square of 45? {~2070 =2025 ~1980 ~2026} #difficulty: Medium #category: Data Structures
+
+::Q69:: Find the value of (11 + 2) x 2 {~28 ~24 ~30 =26} #difficulty: Hard #category: Data Structures
+
+::Q70:: What is 42% of 310? {=130 ~131 ~127 ~138} #difficulty: Easy #category: DBMS
+
+::Q71:: Solve: 49 + 30 - 10 {~73 ~71 =72 ~74} #difficulty: Hard #category: General Knowledge
+
+::Q72:: What is 9 + 27? {~38 ~35 ~43 =36} #difficulty: Medium #category: Data Structures
+
+::Q73:: What is 50 x 45? {~2253 ~2249 =2250 ~2263} #difficulty: Hard #category: Networking
+
+::Q74:: If x = 24, what is x + 46? {~71 ~69 ~73 =70} #difficulty: Medium #category: Data Structures
+
+::Q75:: What is 39 mod 3? {~1 =0 ~2 ~3} #difficulty: Hard #category: Data Structures
+
+::Q76:: What is the square of 31? {=961 ~992 ~930 ~962} #difficulty: Medium #category: Data Structures
+
+::Q77:: Find the value of (22 + 21) x 2 {=86 ~88 ~84 ~90} #difficulty: Hard #category: General Knowledge
+
+::Q78:: What is 34% of 450? {~154 =153 ~151 ~162} #difficulty: Easy #category: Data Structures
+
+::Q79:: Solve: 14 + 20 - 10 {~31 =30 ~29 ~32} #difficulty: Easy #category: Logical Reasoning
+
+::Q80:: What is 45 + 16? {~66 ~60 =61 ~69} #difficulty: Hard #category: Technical
+
+::Q81:: What is 23 x 33? {=759 ~764 ~758 ~772} #difficulty: Medium #category: Aptitude
+
+::Q82:: If x = 21, what is x + 6? {~28 ~26 =27 ~30} #difficulty: Hard #category: Data Structures
+
+::Q83:: What is 32 mod 6? {~3 =2 ~4 ~5} #difficulty: Easy #category: General Knowledge
+
+::Q84:: What is the square of 12? {=144 ~156 ~132 ~145} #difficulty: Hard #category: Operating Systems
+
+::Q85:: Find the value of (22 + 40) x 2 {~126 =124 ~122 ~128} #difficulty: Easy #category: Operating Systems
+
+::Q86:: What is 18% of 170? {~34 ~27 =30 ~38} #difficulty: Medium #category: DBMS
+
+::Q87:: Solve: 6 + 40 - 2 {~40 ~38 =39 ~41} #difficulty: Hard #category: General Knowledge
+
+::Q88:: What is 42 + 47? {=89 ~93 ~88 ~95} #difficulty: Medium #category: Software Engineering
+
+::Q89:: What is 10 x 20? {~203 ~195 =200 ~220} #difficulty: Easy #category: General Knowledge
+
+::Q90:: If x = 13, what is x + 11? {~25 ~23 =24 ~27} #difficulty: Easy #category: General Knowledge
+
+::Q91:: What is 3 mod 9? {~4 ~5 ~6 =3} #difficulty: Hard #category: General Knowledge
+
+::Q92:: What is the square of 6? {=36 ~42 ~30 ~37} #difficulty: Easy #category: Verbal
+
+::Q93:: Find the value of (28 + 28) x 2 {=112 ~114 ~110 ~116} #difficulty: Easy #category: Data Structures
+
+::Q94:: What is 24% of 10? {=2 ~7 ~-1 ~10} #difficulty: Easy #category: Logical Reasoning
+
+::Q95:: Solve: 40 + 10 - 9 {~45 ~43 ~46 =44} #difficulty: Easy #category: Verbal
+
+::Q96:: What is 26 + 46? {~77 =72 ~71 ~79} #difficulty: Hard #category: DBMS
+
+::Q97:: What is 21 x 50? {~1056 ~1044 =1050 ~1065} #difficulty: Easy #category: DBMS
+
+::Q98:: If x = 14, what is x + 36? {~51 ~49 =50 ~53} #difficulty: Easy #category: Logical Reasoning
+
+::Q99:: What is 25 mod 6? {~2 ~3 ~4 =1} #difficulty: Medium #category: Verbal
+
+::Q100:: What is the square of 49? {~2450 ~2352 ~2402 =2401} #difficulty: Easy #category: Networking
+
+::Q101:: Find the value of (31 + 27) x 2 {=116 ~118 ~114 ~120} #difficulty: Hard #category: Operating Systems
+
+::Q102:: What is 49% of 190? {~95 =93 ~90 ~102} #difficulty: Medium #category: Technical
+
+::Q103:: Solve: 2 + 32 - 6 {=31 ~32 ~30 ~33} #difficulty: Medium #category: Technical
+
+::Q104:: What is 9 + 35? {~47 =44 ~41 ~54} #difficulty: Hard #category: Logical Reasoning
+
+::Q105:: What is 17 x 30? {~512 =510 ~500 ~523} #difficulty: Easy #category: Technical
+
+::Q106:: If x = 6, what is x + 5? {~12 ~10 =11 ~14} #difficulty: Hard #category: Networking
+
+::Q107:: What is 15 mod 41? {=15 ~16 ~17 ~18} #difficulty: Easy #category: Verbal
+
+::Q108:: What is the square of 50? {=2500 ~2550 ~2450 ~2501} #difficulty: Hard #category: Software Engineering
+
+::Q109:: Find the value of (12 + 16) x 2 {~58 ~54 =56 ~60} #difficulty: Medium #category: Software Engineering
+
+::Q110:: What is 5% of 350? {~20 ~16 =17 ~23} #difficulty: Easy #category: Logical Reasoning
+
+::Q111:: Solve: 3 + 19 - 3 {~13 ~11 ~14 =12} #difficulty: Hard #category: Verbal
+
+::Q112:: What is 42 + 20? {=62 ~66 ~61 ~72} #difficulty: Hard #category: Data Structures
+
+::Q113:: What is 8 x 20? {=160 ~165 ~158 ~177} #difficulty: Hard #category: Software Engineering
+
+::Q114:: If x = 11, what is x + 44? {~56 =55 ~54 ~58} #difficulty: Hard #category: Aptitude
+
+::Q115:: What is 4 mod 13? {~5 ~6 =4 ~7} #difficulty: Hard #category: Aptitude
+
+::Q116:: What is the square of 35? {~1260 =1225 ~1190 ~1226} #difficulty: Easy #category: DBMS
+
+::Q117:: Find the value of (48 + 33) x 2 {=162 ~164 ~160 ~166} #difficulty: Hard #category: Networking
+
+::Q118:: What is 18% of 280? {~51 ~47 ~58 =50} #difficulty: Easy #category: Logical Reasoning
+
+::Q119:: Solve: 7 + 39 - 1 {~37 ~35 ~38 =36} #difficulty: Hard #category: Technical
+
+::Q120:: What is 47 + 39? {~91 ~85 =86 ~96} #difficulty: Medium #category: Data Structures
+
+::Q121:: What is 50 x 42? {=2100 ~2109 ~2092 ~2115} #difficulty: Easy #category: Data Structures
+
+::Q122:: If x = 3, what is x + 45? {~49 =48 ~47 ~51} #difficulty: Easy #category: Aptitude
+
+::Q123:: What is 36 mod 33? {~4 ~5 =3 ~6} #difficulty: Easy #category: General Knowledge
+
+::Q124:: What is the square of 33? {=1089 ~1122 ~1056 ~1090} #difficulty: Hard #category: Operating Systems
+
+::Q125:: Find the value of (12 + 6) x 2 {~38 ~34 ~40 =36} #difficulty: Hard #category: Logical Reasoning
+
+::Q126:: What is 41% of 140? {~60 =57 ~54 ~66} #difficulty: Hard #category: Aptitude
+
+::Q127:: Solve: 36 + 41 - 5 {=74 ~75 ~73 ~76} #difficulty: Easy #category: Logical Reasoning
+
+::Q128:: What is 33 + 25? {~62 =58 ~56 ~65} #difficulty: Medium #category: Aptitude
+
+::Q129:: What is 7 x 9? {~73 ~58 ~82 =63} #difficulty: Easy #category: Software Engineering
+
+::Q130:: If x = 15, what is x + 31? {~47 ~45 ~49 =46} #difficulty: Easy #category: Logical Reasoning
+
+::Q131:: What is 29 mod 49? {~30 ~31 ~32 =29} #difficulty: Hard #category: Technical
+
+::Q132:: What is the square of 22? {~506 ~462 ~485 =484} #difficulty: Hard #category: Data Structures
+
+::Q133:: Find the value of (10 + 11) x 2 {~44 ~40 =42 ~46} #difficulty: Hard #category: Aptitude
+
+::Q134:: What is 49% of 70? {=34 ~38 ~32 ~40} #difficulty: Easy #category: DBMS
+
+::Q135:: Solve: 19 + 49 - 4 {~64 =63 ~62 ~65} #difficulty: Medium #category: Aptitude
+
+::Q136:: What is 50 + 34? {=84 ~87 ~83 ~91} #difficulty: Easy #category: Operating Systems
+
+::Q137:: What is 19 x 5? {~100 ~92 =95 ~109} #difficulty: Easy #category: Aptitude
+
+::Q138:: If x = 41, what is x + 29? {~71 ~69 =70 ~73} #difficulty: Easy #category: Software Engineering
+
+::Q139:: What is 5 mod 42? {~6 ~7 =5 ~8} #difficulty: Hard #category: DBMS
+
+::Q140:: What is the square of 14? {~210 ~182 ~197 =196} #difficulty: Medium #category: Data Structures
+
+::Q141:: Find the value of (16 + 38) x 2 {~110 ~106 =108 ~112} #difficulty: Easy #category: Operating Systems
+
+::Q142:: What is 49% of 40? {=19 ~23 ~17 ~28} #difficulty: Medium #category: Operating Systems
+
+::Q143:: Solve: 33 + 4 - 1 {~32 ~30 =31 ~33} #difficulty: Easy #category: Software Engineering
+
+::Q144:: What is 13 + 40? {=53 ~55 ~51 ~59} #difficulty: Easy #category: Operating Systems
+
+::Q145:: What is 37 x 16? {~597 ~587 ~609 =592} #difficulty: Medium #category: General Knowledge
+
+::Q146:: If x = 6, what is x + 37? {~44 ~42 ~46 =43} #difficulty: Hard #category: Technical
+
+::Q147:: What is 17 mod 8? {=1 ~2 ~3 ~4} #difficulty: Hard #category: DBMS
+
+::Q148:: What is the square of 44? {~1980 =1936 ~1892 ~1937} #difficulty: Medium #category: Data Structures
+
+::Q149:: Find the value of (38 + 5) x 2 {~88 ~84 =86 ~90} #difficulty: Easy #category: Logical Reasoning
+
+::Q150:: What is 11% of 50? {~7 =5 ~3 ~11} #difficulty: Hard #category: Software Engineering
+
+::Q151:: Solve: 10 + 47 - 9 {~48 =47 ~46 ~49} #difficulty: Easy #category: Operating Systems
+
+::Q152:: What is 38 + 48? {=86 ~90 ~84 ~94} #difficulty: Hard #category: Logical Reasoning
+
+::Q153:: What is 31 x 31? {~966 ~951 ~975 =961} #difficulty: Hard #category: Logical Reasoning
+
+::Q154:: If x = 34, what is x + 13? {~48 ~46 =47 ~50} #difficulty: Medium #category: General Knowledge
+
+::Q155:: What is 16 mod 10? {=6 ~7 ~8 ~9} #difficulty: Medium #category: Operating Systems
+
+::Q156:: What is the square of 13? {~182 ~156 ~170 =169} #difficulty: Medium #category: Logical Reasoning
+
+::Q157:: Find the value of (49 + 48) x 2 {~196 ~192 ~198 =194} #difficulty: Hard #category: Data Structures
+
+::Q158:: What is 27% of 320? {~88 =86 ~83 ~93} #difficulty: Medium #category: Logical Reasoning
+
+::Q159:: Solve: 44 + 31 - 5 {~69 =68 ~67 ~70} #difficulty: Medium #category: Aptitude
+
+::Q160:: What is 23 + 36? {~60 ~57 ~67 =59} #difficulty: Hard #category: General Knowledge
+
+::Q161:: What is 32 x 38? {~1224 =1216 ~1212 ~1227} #difficulty: Medium #category: Verbal
+
+::Q162:: If x = 1, what is x + 36? {~38 ~36 =37 ~40} #difficulty: Hard #category: Software Engineering
+
+::Q163:: What is 32 mod 37? {~33 ~34 ~35 =32} #difficulty: Medium #category: DBMS
+
+::Q164:: What is the square of 6? {~42 ~30 ~37 =36} #difficulty: Hard #category: Verbal
+
+::Q165:: Find the value of (8 + 3) x 2 {~24 ~20 ~26 =22} #difficulty: Medium #category: DBMS
+
+::Q166:: What is 32% of 350? {~115 ~110 =112 ~120} #difficulty: Hard #category: Technical
+
+::Q167:: Solve: 48 + 39 - 1 {~81 ~79 ~82 =80} #difficulty: Easy #category: General Knowledge
+
+::Q168:: What is 6 + 10? {~18 ~13 =16 ~26} #difficulty: Hard #category: Software Engineering
+
+::Q169:: What is 16 x 30? {=480 ~487 ~475 ~499} #difficulty: Hard #category: Operating Systems
+
+::Q170:: If x = 23, what is x + 29? {~53 ~51 ~55 =52} #difficulty: Hard #category: Operating Systems
+
+::Q171:: What is 48 mod 14? {~7 ~8 ~9 =6} #difficulty: Medium #category: Aptitude
+
+::Q172:: What is the square of 32? {~1056 =1024 ~992 ~1025} #difficulty: Easy #category: DBMS
+
+::Q173:: Find the value of (4 + 43) x 2 {~96 ~92 =94 ~98} #difficulty: Medium #category: Software Engineering
+
+::Q174:: What is 29% of 120? {~36 =34 ~31 ~42} #difficulty: Medium #category: DBMS
+
+::Q175:: Solve: 9 + 26 - 3 {~26 =25 ~24 ~27} #difficulty: Easy #category: Software Engineering
+
+::Q176:: What is 49 + 15? {~67 ~61 =64 ~71} #difficulty: Medium #category: Operating Systems
+
+::Q177:: What is 49 x 32? {~1571 =1568 ~1560 ~1579} #difficulty: Medium #category: Operating Systems
+
+::Q178:: If x = 26, what is x + 31? {=57 ~58 ~56 ~60} #difficulty: Hard #category: Software Engineering
+
+::Q179:: What is 23 mod 15? {=8 ~9 ~10 ~11} #difficulty: Hard #category: Software Engineering
+
+::Q180:: What is the square of 26? {~702 =676 ~650 ~677} #difficulty: Hard #category: Software Engineering
+
+::Q181:: Find the value of (1 + 11) x 2 {=24 ~26 ~22 ~28} #difficulty: Easy #category: Software Engineering
+
+::Q182:: What is 36% of 110? {~41 ~38 =39 ~48} #difficulty: Easy #category: General Knowledge
+
+::Q183:: Solve: 11 + 47 - 5 {~50 ~48 ~51 =49} #difficulty: Easy #category: Data Structures
+
+::Q184:: What is 16 + 14? {=30 ~35 ~28 ~37} #difficulty: Easy #category: General Knowledge
+
+::Q185:: What is 35 x 26? {~912 ~907 ~921 =910} #difficulty: Hard #category: Logical Reasoning
+
+::Q186:: If x = 12, what is x + 22? {~35 ~33 =34 ~37} #difficulty: Easy #category: General Knowledge
+
+::Q187:: What is 40 mod 41? {~41 ~42 =40 ~43} #difficulty: Medium #category: Logical Reasoning
+
+::Q188:: What is the square of 2? {~6 =4 ~2 ~5} #difficulty: Hard #category: Logical Reasoning
+
+::Q189:: Find the value of (17 + 17) x 2 {~70 ~66 =68 ~72} #difficulty: Hard #category: DBMS
+
+::Q190:: What is 50% of 200? {~101 ~97 ~107 =100} #difficulty: Medium #category: Technical
+
+::Q191:: Solve: 42 + 49 - 3 {~89 ~87 =88 ~90} #difficulty: Easy #category: Data Structures
+
+::Q192:: What is 32 + 47? {~81 ~77 ~86 =79} #difficulty: Medium #category: Software Engineering
+
+::Q193:: What is 22 x 22? {~491 ~482 ~499 =484} #difficulty: Hard #category: Operating Systems
+
+::Q194:: If x = 32, what is x + 23? {~56 ~54 =55 ~58} #difficulty: Easy #category: General Knowledge
+
+::Q195:: What is 42 mod 42? {~1 ~2 =0 ~3} #difficulty: Medium #category: Data Structures
+
+::Q196:: What is the square of 37? {=1369 ~1406 ~1332 ~1370} #difficulty: Hard #category: Software Engineering
+
+::Q197:: Find the value of (41 + 17) x 2 {~118 ~114 ~120 =116} #difficulty: Hard #category: Software Engineering
+
+::Q198:: What is 5% of 340? {=17 ~21 ~14 ~23} #difficulty: Hard #category: Verbal
+
+::Q199:: Solve: 4 + 14 - 4 {~14 ~12 =13 ~15} #difficulty: Medium #category: Aptitude
+
+::Q200:: What is 41 + 39? {~81 ~79 =80 ~86} #difficulty: Hard #category: Aptitude
+
+::Q201:: What is 32 x 10? {~321 ~316 ~340 =320} #difficulty: Hard #category: Networking
+
+::Q202:: If x = 4, what is x + 40? {~45 ~43 =44 ~47} #difficulty: Hard #category: General Knowledge
+
+::Q203:: What is 13 mod 32? {=13 ~14 ~15 ~16} #difficulty: Hard #category: Verbal
+
+::Q204:: What is the square of 22? {~506 ~462 =484 ~485} #difficulty: Easy #category: Aptitude
+
+::Q205:: Find the value of (13 + 50) x 2 {=126 ~128 ~124 ~130} #difficulty: Easy #category: Data Structures
+
+::Q206:: What is 35% of 30? {~13 ~9 ~19 =10} #difficulty: Easy #category: Data Structures
+
+::Q207:: Solve: 47 + 43 - 10 {~88 ~86 =87 ~89} #difficulty: Hard #category: Technical
+
+::Q208:: What is 47 + 49? {~100 =96 ~95 ~103} #difficulty: Medium #category: Data Structures
+
+::Q209:: What is 12 x 33? {~401 =396 ~387 ~409} #difficulty: Hard #category: General Knowledge
+
+::Q210:: If x = 24, what is x + 26? {~51 ~49 =50 ~53} #difficulty: Hard #category: Software Engineering
+
+::Q211:: What is 22 mod 21? {~2 ~3 ~4 =1} #difficulty: Hard #category: Logical Reasoning
+
+::Q212:: What is the square of 17? {~306 =289 ~272 ~290} #difficulty: Hard #category: Technical
+
+::Q213:: Find the value of (35 + 32) x 2 {~136 =134 ~132 ~138} #difficulty: Easy #category: General Knowledge
+
+::Q214:: What is 43% of 230? {~101 ~95 =98 ~105} #difficulty: Medium #category: Technical
+
+::Q215:: Solve: 31 + 42 - 1 {~71 =70 ~69 ~72} #difficulty: Hard #category: Data Structures
+
+::Q216:: What is 13 + 3? {~18 =16 ~13 ~23} #difficulty: Easy #category: Data Structures
+
+::Q217:: What is 44 x 33? {~1462 =1452 ~1451 ~1468} #difficulty: Medium #category: Networking
+
+::Q218:: If x = 28, what is x + 6? {~35 ~33 ~37 =34} #difficulty: Easy #category: Aptitude
+
+::Q219:: What is 33 mod 48? {=33 ~34 ~35 ~36} #difficulty: Medium #category: Networking
+
+::Q220:: What is the square of 28? {=784 ~812 ~756 ~785} #difficulty: Medium #category: Data Structures
+
+::Q221:: Find the value of (50 + 7) x 2 {=114 ~116 ~112 ~118} #difficulty: Hard #category: DBMS
+
+::Q222:: What is 38% of 50? {~23 ~17 ~27 =19} #difficulty: Hard #category: Logical Reasoning
+
+::Q223:: Solve: 49 + 8 - 3 {~51 ~49 =50 ~52} #difficulty: Medium #category: Software Engineering
+
+::Q224:: What is 24 + 34? {~60 =58 ~55 ~66} #difficulty: Medium #category: DBMS
+
+::Q225:: What is 32 x 38? {~1218 ~1213 =1216 ~1236} #difficulty: Medium #category: Aptitude
+
+::Q226:: If x = 9, what is x + 31? {~41 ~39 ~43 =40} #difficulty: Easy #category: Logical Reasoning
+
+::Q227:: What is 37 mod 24? {~14 =13 ~15 ~16} #difficulty: Hard #category: Data Structures
+
+::Q228:: What is the square of 46? {~2162 ~2070 ~2117 =2116} #difficulty: Hard #category: Logical Reasoning
+
+::Q229:: Find the value of (8 + 25) x 2 {~68 ~64 ~70 =66} #difficulty: Medium #category: Software Engineering
+
+::Q230:: What is 38% of 200? {~77 ~75 =76 ~82} #difficulty: Hard #category: Aptitude
+
+::Q231:: Solve: 13 + 34 - 3 {=41 ~42 ~40 ~43} #difficulty: Hard #category: Logical Reasoning
+
+::Q232:: What is 6 + 34? {~45 =40 ~39 ~46} #difficulty: Hard #category: Aptitude
+
+::Q233:: What is 16 x 31? {~500 =496 ~495 ~512} #difficulty: Hard #category: Software Engineering
+
+::Q234:: If x = 44, what is x + 42? {=86 ~87 ~85 ~89} #difficulty: Hard #category: DBMS
+
+::Q235:: What is 8 mod 43? {~9 ~10 ~11 =8} #difficulty: Easy #category: Operating Systems
+
+::Q236:: What is the square of 27? {=729 ~756 ~702 ~730} #difficulty: Hard #category: Verbal
+
+::Q237:: Find the value of (41 + 42) x 2 {~168 ~164 ~170 =166} #difficulty: Easy #category: Networking
+
+::Q238:: What is 36% of 490? {~178 ~174 =176 ~182} #difficulty: Medium #category: Data Structures
+
+::Q239:: Solve: 7 + 28 - 4 {~28 ~26 =27 ~29} #difficulty: Medium #category: Software Engineering
+
+::Q240:: What is 48 + 17? {~70 =65 ~62 ~71} #difficulty: Hard #category: General Knowledge
+
+::Q241:: What is 29 x 32? {~932 ~926 ~943 =928} #difficulty: Easy #category: General Knowledge
+
+::Q242:: If x = 16, what is x + 34? {~51 ~49 ~53 =50} #difficulty: Medium #category: Aptitude
+
+::Q243:: What is 3 mod 35? {~4 ~5 =3 ~6} #difficulty: Medium #category: Technical
+
+::Q244:: What is the square of 30? {=900 ~930 ~870 ~901} #difficulty: Easy #category: Logical Reasoning
+
+::Q245:: Find the value of (22 + 50) x 2 {~146 =144 ~142 ~148} #difficulty: Hard #category: Technical
+
+::Q246:: What is 46% of 290? {~138 ~130 ~140 =133} #difficulty: Hard #category: Technical
+
+::Q247:: Solve: 36 + 42 - 2 {~70 =69 ~68 ~71} #difficulty: Hard #category: Networking
+
+::Q248:: What is 30 + 12? {~45 ~40 ~50 =42} #difficulty: Easy #category: Logical Reasoning
+
+::Q249:: What is 41 x 50? {~2057 ~2047 =2050 ~2063} #difficulty: Hard #category: Operating Systems
+
+::Q250:: If x = 7, what is x + 18? {~26 ~24 =25 ~28} #difficulty: Easy #category: Logical Reasoning
+
+::Q251:: What is 49 mod 28? {~22 ~23 ~24 =21} #difficulty: Hard #category: Networking
+
+::Q252:: What is the square of 24? {~600 ~552 ~577 =576} #difficulty: Medium #category: Operating Systems
+
+::Q253:: Find the value of (1 + 45) x 2 {=92 ~94 ~90 ~96} #difficulty: Easy #category: Software Engineering
+
+::Q254:: What is 5% of 350? {~18 ~16 ~23 =17} #difficulty: Easy #category: Data Structures
+
+::Q255:: Solve: 42 + 20 - 2 {~62 ~60 =61 ~63} #difficulty: Hard #category: Networking
+
+::Q256:: What is 14 + 34? {=48 ~49 ~47 ~58} #difficulty: Easy #category: Logical Reasoning
+
+::Q257:: What is 18 x 47? {~856 =846 ~841 ~857} #difficulty: Medium #category: General Knowledge
+
+::Q258:: If x = 50, what is x + 3? {~54 ~52 =53 ~56} #difficulty: Hard #category: DBMS
+
+::Q259:: What is 38 mod 3? {~3 =2 ~4 ~5} #difficulty: Hard #category: Aptitude
+
+::Q260:: What is the square of 20? {~420 ~380 ~401 =400} #difficulty: Easy #category: Technical
+
+::Q261:: Find the value of (12 + 13) x 2 {~52 ~48 ~54 =50} #difficulty: Easy #category: Aptitude
+
+::Q262:: What is 10% of 330? {=33 ~34 ~30 ~41} #difficulty: Hard #category: Operating Systems
+
+::Q263:: Solve: 18 + 41 - 8 {~57 ~55 =56 ~58} #difficulty: Easy #category: Data Structures
+
+::Q264:: What is 42 + 44? {~88 ~84 =86 ~95} #difficulty: Easy #category: Operating Systems
+
+::Q265:: What is 17 x 13? {~224 ~219 ~239 =221} #difficulty: Easy #category: DBMS
+
+::Q266:: If x = 23, what is x + 17? {~41 ~39 =40 ~43} #difficulty: Easy #category: Verbal
+
+::Q267:: What is 27 mod 8? {~4 ~5 ~6 =3} #difficulty: Easy #category: Data Structures
+
+::Q268:: What is the square of 38? {~1482 =1444 ~1406 ~1445} #difficulty: Easy #category: General Knowledge
+
+::Q269:: Find the value of (22 + 20) x 2 {~86 ~82 ~88 =84} #difficulty: Medium #category: Data Structures
+
+::Q270:: What is 33% of 380? {~127 ~122 =125 ~132} #difficulty: Hard #category: Aptitude
+
+::Q271:: Solve: 13 + 13 - 4 {=18 ~19 ~17 ~20} #difficulty: Medium #category: Verbal
+
+::Q272:: What is 9 + 38? {=47 ~51 ~44 ~54} #difficulty: Hard #category: Data Structures
+
+::Q273:: What is 42 x 10? {~430 ~415 =420 ~433} #difficulty: Medium #category: Software Engineering
+
+::Q274:: If x = 16, what is x + 14? {=30 ~31 ~29 ~33} #difficulty: Medium #category: Data Structures
+
+::Q275:: What is 19 mod 25? {~20 =19 ~21 ~22} #difficulty: Medium #category: Logical Reasoning
+
+::Q276:: What is the square of 28? {=784 ~812 ~756 ~785} #difficulty: Medium #category: Verbal
+
+::Q277:: Find the value of (10 + 5) x 2 {~32 ~28 =30 ~34} #difficulty: Hard #category: Verbal
+
+::Q278:: What is 20% of 370? {~79 ~73 ~82 =74} #difficulty: Hard #category: DBMS
+
+::Q279:: Solve: 4 + 42 - 10 {~43 ~41 ~44 =42} #difficulty: Easy #category: Data Structures
+
+::Q280:: What is 5 + 38? {~44 =43 ~41 ~51} #difficulty: Easy #category: Data Structures
+
+::Q281:: What is 27 x 20? {~546 ~537 =540 ~553} #difficulty: Hard #category: DBMS
+
+::Q282:: If x = 46, what is x + 5? {~52 ~50 ~54 =51} #difficulty: Medium #category: Data Structures
+
+::Q283:: What is 43 mod 3? {~2 ~3 ~4 =1} #difficulty: Hard #category: Networking
+
+::Q284:: What is the square of 8? {~72 =64 ~56 ~65} #difficulty: Easy #category: DBMS
+
+::Q285:: Find the value of (50 + 15) x 2 {~132 ~128 =130 ~134} #difficulty: Medium #category: DBMS
+
+::Q286:: What is 29% of 150? {~46 =43 ~42 ~50} #difficulty: Hard #category: General Knowledge
+
+::Q287:: Solve: 41 + 45 - 2 {~78 ~76 ~79 =77} #difficulty: Medium #category: Operating Systems
+
+::Q288:: What is 22 + 22? {~49 ~41 =44 ~51} #difficulty: Easy #category: Data Structures
+
+::Q289:: What is 2 x 44? {~95 ~83 ~108 =88} #difficulty: Hard #category: Networking
+
+::Q290:: If x = 42, what is x + 8? {~51 ~49 =50 ~53} #difficulty: Hard #category: Data Structures
+
+::Q291:: What is 12 mod 25? {~13 ~14 =12 ~15} #difficulty: Hard #category: General Knowledge
+
+::Q292:: What is the square of 6? {=36 ~42 ~30 ~37} #difficulty: Easy #category: Technical
+
+::Q293:: Find the value of (29 + 45) x 2 {~150 ~146 ~152 =148} #difficulty: Hard #category: General Knowledge
+
+::Q294:: What is 46% of 390? {~184 ~178 ~188 =179} #difficulty: Hard #category: Data Structures
+
+::Q295:: Solve: 46 + 43 - 5 {~85 ~83 =84 ~86} #difficulty: Easy #category: DBMS
+
+::Q296:: What is 41 + 21? {~67 ~60 =62 ~68} #difficulty: Medium #category: Technical
+
+::Q297:: What is 28 x 6? {=168 ~175 ~158 ~184} #difficulty: Hard #category: Technical
+
+::Q298:: If x = 32, what is x + 41? {~74 ~72 ~76 =73} #difficulty: Medium #category: Technical
+
+::Q299:: What is 3 mod 17? {~4 ~5 ~6 =3} #difficulty: Medium #category: Aptitude
+
+::Q300:: What is the square of 2? {~6 ~2 ~5 =4} #difficulty: Medium #category: Logical Reasoning
+
+::Q301:: Find the value of (42 + 9) x 2 {~104 ~100 ~106 =102} #difficulty: Medium #category: Technical
+
+::Q302:: What is 10% of 230? {~26 =23 ~21 ~31} #difficulty: Medium #category: Logical Reasoning
+
+::Q303:: Solve: 31 + 35 - 1 {~65 =64 ~63 ~66} #difficulty: Easy #category: Logical Reasoning
+
+::Q304:: What is 4 + 19? {~28 =23 ~21 ~31} #difficulty: Easy #category: Data Structures
+
+::Q305:: What is 28 x 5? {~143 =140 ~137 ~151} #difficulty: Easy #category: Operating Systems
+
+::Q306:: If x = 2, what is x + 1? {=3 ~4 ~2 ~6} #difficulty: Easy #category: Verbal
+
+::Q307:: What is 4 mod 8? {~5 =4 ~6 ~7} #difficulty: Hard #category: Operating Systems
+
+::Q308:: What is the square of 47? {~2256 ~2162 ~2210 =2209} #difficulty: Hard #category: Software Engineering
+
+::Q309:: Find the value of (25 + 4) x 2 {=58 ~60 ~56 ~62} #difficulty: Easy #category: Data Structures
+
+::Q310:: What is 19% of 110? {~21 ~19 =20 ~28} #difficulty: Hard #category: Aptitude
+
+::Q311:: Solve: 30 + 38 - 7 {=63 ~64 ~62 ~65} #difficulty: Medium #category: Logical Reasoning
+
+::Q312:: What is 45 + 4? {~53 =49 ~48 ~56} #difficulty: Medium #category: Aptitude
+
+::Q313:: What is 12 x 2? {~34 =24 ~18 ~43} #difficulty: Hard #category: Logical Reasoning
+
+::Q314:: If x = 50, what is x + 19? {~70 ~68 ~72 =69} #difficulty: Easy #category: DBMS
+
+::Q315:: What is 3 mod 33? {~4 ~5 ~6 =3} #difficulty: Easy #category: Verbal
+
+::Q316:: What is the square of 13? {~182 ~156 =169 ~170} #difficulty: Medium #category: Software Engineering
+
+::Q317:: Find the value of (10 + 35) x 2 {~92 ~88 =90 ~94} #difficulty: Medium #category: Aptitude
+
+::Q318:: What is 41% of 200? {~85 ~80 =82 ~89} #difficulty: Easy #category: Data Structures
+
+::Q319:: Solve: 12 + 42 - 2 {~45 ~43 ~46 =44} #difficulty: Medium #category: Data Structures
+
+::Q320:: What is 11 + 15? {~27 ~25 =26 ~32} #difficulty: Hard #category: Technical
+
+::Q321:: What is 1 x 35? {~43 ~34 ~53 =35} #difficulty: Medium #category: General Knowledge
+
+::Q322:: If x = 37, what is x + 9? {=46 ~47 ~45 ~49} #difficulty: Hard #category: General Knowledge
+
+::Q323:: What is 25 mod 12? {~2 ~3 =1 ~4} #difficulty: Easy #category: Operating Systems
+
+::Q324:: What is the square of 22? {=484 ~506 ~462 ~485} #difficulty: Medium #category: Verbal
+
+::Q325:: Find the value of (44 + 19) x 2 {~128 ~124 =126 ~130} #difficulty: Hard #category: Operating Systems
+
+::Q326:: What is 36% of 470? {=169 ~171 ~168 ~177} #difficulty: Hard #category: Technical
+
+::Q327:: Solve: 42 + 32 - 6 {~67 ~65 =66 ~68} #difficulty: Hard #category: DBMS
+
+::Q328:: What is 19 + 11? {~35 ~28 ~38 =30} #difficulty: Medium #category: Logical Reasoning
+
+::Q329:: What is 13 x 2? {~31 =26 ~25 ~37} #difficulty: Medium #category: Software Engineering
+
+::Q330:: If x = 37, what is x + 48? {=85 ~86 ~84 ~88} #difficulty: Medium #category: Aptitude
+
+::Q331:: What is 31 mod 2? {~2 ~3 ~4 =1} #difficulty: Medium #category: Operating Systems
+
+::Q332:: What is the square of 15? {~240 ~210 ~226 =225} #difficulty: Hard #category: General Knowledge
+
+::Q333:: Find the value of (15 + 30) x 2 {~92 ~88 ~94 =90} #difficulty: Hard #category: Networking
+
+::Q334:: What is 49% of 60? {~32 ~26 =29 ~36} #difficulty: Easy #category: Operating Systems
+
+::Q335:: Solve: 33 + 14 - 4 {~43 =42 ~41 ~44} #difficulty: Easy #category: Aptitude
+
+::Q336:: What is 46 + 33? {~82 ~77 =79 ~88} #difficulty: Hard #category: Verbal
+
+::Q337:: What is 40 x 40? {~1607 =1600 ~1597 ~1615} #difficulty: Medium #category: Aptitude
+
+::Q338:: If x = 47, what is x + 41? {~89 ~87 =88 ~91} #difficulty: Hard #category: General Knowledge
+
+::Q339:: What is 11 mod 18? {=11 ~12 ~13 ~14} #difficulty: Hard #category: Operating Systems
+
+::Q340:: What is the square of 11? {=121 ~132 ~110 ~122} #difficulty: Hard #category: Verbal
+
+::Q341:: Find the value of (41 + 44) x 2 {~172 =170 ~168 ~174} #difficulty: Medium #category: Networking
+
+::Q342:: What is 42% of 390? {=163 ~167 ~160 ~169} #difficulty: Easy #category: Logical Reasoning
+
+::Q343:: Solve: 19 + 33 - 4 {~50 =49 ~48 ~51} #difficulty: Hard #category: Technical
+
+::Q344:: What is 33 + 32? {~70 =65 ~62 ~75} #difficulty: Hard #category: Software Engineering
+
+::Q345:: What is 35 x 13? {~462 ~454 ~468 =455} #difficulty: Easy #category: Logical Reasoning
+
+::Q346:: If x = 38, what is x + 10? {~49 =48 ~47 ~51} #difficulty: Medium #category: DBMS
+
+::Q347:: What is 30 mod 11? {~9 =8 ~10 ~11} #difficulty: Easy #category: Data Structures
+
+::Q348:: What is the square of 49? {~2450 ~2352 ~2402 =2401} #difficulty: Easy #category: Technical
+
+::Q349:: Find the value of (22 + 17) x 2 {~80 ~76 ~82 =78} #difficulty: Hard #category: Verbal
+
+::Q350:: What is 30% of 200? {~62 ~57 ~69 =60} #difficulty: Medium #category: General Knowledge
+
+::Q351:: Solve: 36 + 37 - 7 {=65 ~66 ~64 ~67} #difficulty: Medium #category: Networking
+
+::Q352:: What is 41 + 41? {~87 =82 ~79 ~92} #difficulty: Hard #category: General Knowledge
+
+::Q353:: What is 3 x 39? {~125 ~114 =117 ~128} #difficulty: Hard #category: Software Engineering
+
+::Q354:: If x = 2, what is x + 42? {=44 ~45 ~43 ~47} #difficulty: Medium #category: Networking
+
+::Q355:: What is 27 mod 17? {~11 ~12 =10 ~13} #difficulty: Hard #category: Verbal
+
+::Q356:: What is the square of 36? {=1296 ~1332 ~1260 ~1297} #difficulty: Medium #category: Aptitude
+
+::Q357:: Find the value of (19 + 39) x 2 {~118 =116 ~114 ~120} #difficulty: Easy #category: Networking
+
+::Q358:: What is 17% of 110? {~21 ~17 ~27 =18} #difficulty: Easy #category: Operating Systems
+
+::Q359:: Solve: 2 + 31 - 1 {~29 ~27 ~30 =28} #difficulty: Easy #category: Technical
+
+::Q360:: What is 45 + 19? {~66 ~62 =64 ~70} #difficulty: Medium #category: Aptitude
+
+::Q361:: What is 46 x 44? {=2024 ~2029 ~2019 ~2041} #difficulty: Easy #category: Data Structures
+
+::Q362:: If x = 31, what is x + 6? {~38 ~36 ~40 =37} #difficulty: Medium #category: Logical Reasoning
+
+::Q363:: What is 15 mod 13? {~3 ~4 =2 ~5} #difficulty: Medium #category: Logical Reasoning
+
+::Q364:: What is the square of 24? {=576 ~600 ~552 ~577} #difficulty: Hard #category: Networking
+
+::Q365:: Find the value of (46 + 17) x 2 {~128 =126 ~124 ~130} #difficulty: Hard #category: Logical Reasoning
+
+::Q366:: What is 34% of 60? {=20 ~21 ~18 ~29} #difficulty: Hard #category: Logical Reasoning
+
+::Q367:: Solve: 28 + 42 - 7 {=61 ~62 ~60 ~63} #difficulty: Hard #category: Aptitude
+
+::Q368:: What is 18 + 17? {~37 =35 ~32 ~44} #difficulty: Hard #category: Aptitude
+
+::Q369:: What is 20 x 2? {~50 ~34 =40 ~55} #difficulty: Medium #category: Verbal
+
+::Q370:: If x = 32, what is x + 39? {~72 ~70 =71 ~74} #difficulty: Hard #category: Operating Systems
+
+::Q371:: What is 16 mod 20? {~17 ~18 ~19 =16} #difficulty: Easy #category: Operating Systems
+
+::Q372:: What is the square of 20? {~420 ~380 ~401 =400} #difficulty: Medium #category: General Knowledge
+
+::Q373:: Find the value of (30 + 17) x 2 {~96 =94 ~92 ~98} #difficulty: Easy #category: Aptitude
+
+::Q374:: What is 33% of 360? {=118 ~120 ~116 ~124} #difficulty: Hard #category: DBMS
+
+::Q375:: Solve: 19 + 23 - 6 {=34 ~35 ~33 ~36} #difficulty: Medium #category: Software Engineering
+
+::Q376:: What is 13 + 19? {=32 ~36 ~30 ~39} #difficulty: Medium #category: Operating Systems
+
+::Q377:: What is 9 x 2? {~19 ~16 =18 ~32} #difficulty: Medium #category: Networking
+
+::Q378:: If x = 44, what is x + 26? {~71 ~69 ~73 =70} #difficulty: Easy #category: Networking
+
+::Q379:: What is 16 mod 23? {~17 =16 ~18 ~19} #difficulty: Medium #category: Networking
+
+::Q380:: What is the square of 32? {~1056 ~992 =1024 ~1025} #difficulty: Easy #category: Logical Reasoning
+
+::Q381:: Find the value of (2 + 16) x 2 {~38 =36 ~34 ~40} #difficulty: Easy #category: DBMS
+
+::Q382:: What is 19% of 250? {~52 ~46 =47 ~56} #difficulty: Hard #category: Software Engineering
+
+::Q383:: Solve: 17 + 15 - 10 {~28 =27 ~26 ~29} #difficulty: Easy #category: Data Structures
+
+::Q384:: What is 50 + 45? {~98 ~94 ~105 =95} #difficulty: Hard #category: Software Engineering
+
+::Q385:: What is 45 x 40? {~1808 =1800 ~1796 ~1813} #difficulty: Hard #category: Data Structures
+
+::Q386:: If x = 24, what is x + 22? {~47 ~45 =46 ~49} #difficulty: Easy #category: Data Structures
+
+::Q387:: What is 47 mod 29? {~19 ~20 ~21 =18} #difficulty: Easy #category: DBMS
+
+::Q388:: What is the square of 22? {~506 =484 ~462 ~485} #difficulty: Medium #category: Data Structures
+
+::Q389:: Find the value of (49 + 29) x 2 {~158 ~154 =156 ~160} #difficulty: Medium #category: DBMS
+
+::Q390:: What is 5% of 360? {~21 =18 ~17 ~27} #difficulty: Hard #category: DBMS
+
+::Q391:: Solve: 25 + 10 - 1 {~27 ~25 =26 ~28} #difficulty: Easy #category: Software Engineering
+
+::Q392:: What is 40 + 42? {~83 ~80 ~90 =82} #difficulty: Medium #category: Technical
+
+::Q393:: What is 47 x 28? {~1319 =1316 ~1311 ~1332} #difficulty: Hard #category: DBMS
+
+::Q394:: If x = 44, what is x + 3? {=47 ~48 ~46 ~50} #difficulty: Hard #category: Operating Systems
+
+::Q395:: What is 20 mod 37? {~21 ~22 =20 ~23} #difficulty: Easy #category: Data Structures
+
+::Q396:: What is the square of 30? {=900 ~930 ~870 ~901} #difficulty: Medium #category: General Knowledge
+
+::Q397:: Find the value of (25 + 6) x 2 {~64 ~60 ~66 =62} #difficulty: Easy #category: Aptitude
+
+::Q398:: What is 23% of 490? {=112 ~115 ~109 ~118} #difficulty: Medium #category: Data Structures
+
+::Q399:: Solve: 42 + 8 - 10 {~49 ~47 =48 ~50} #difficulty: Easy #category: Software Engineering
+
+::Q400:: What is 2 + 47? {~54 ~46 ~56 =49} #difficulty: Easy #category: Networking
+
+::Q401:: What is 21 x 31? {~661 =651 ~642 ~667} #difficulty: Medium #category: General Knowledge
+
+::Q402:: If x = 26, what is x + 16? {~43 =42 ~41 ~45} #difficulty: Easy #category: Verbal
+
+::Q403:: What is 50 mod 14? {=8 ~9 ~10 ~11} #difficulty: Easy #category: DBMS
+
+::Q404:: What is the square of 3? {~12 ~6 ~10 =9} #difficulty: Easy #category: General Knowledge
+
+::Q405:: Find the value of (39 + 29) x 2 {~138 ~134 ~140 =136} #difficulty: Hard #category: Networking
+
+::Q406:: What is 47% of 220? {~106 =103 ~101 ~109} #difficulty: Medium #category: Operating Systems
+
+::Q407:: Solve: 37 + 42 - 4 {~75 ~73 ~76 =74} #difficulty: Medium #category: Networking
+
+::Q408:: What is 15 + 28? {~48 ~41 =43 ~50} #difficulty: Easy #category: General Knowledge
+
+::Q409:: What is 1 x 16? {~17 ~7 =16 ~28} #difficulty: Easy #category: DBMS
+
+::Q410:: If x = 36, what is x + 30? {~67 ~65 ~69 =66} #difficulty: Medium #category: Technical
+
+::Q411:: What is 25 mod 2? {~2 ~3 ~4 =1} #difficulty: Medium #category: Operating Systems
+
+::Q412:: What is the square of 40? {=1600 ~1640 ~1560 ~1601} #difficulty: Hard #category: Software Engineering
+
+::Q413:: Find the value of (2 + 24) x 2 {~54 ~50 ~56 =52} #difficulty: Easy #category: General Knowledge
+
+::Q414:: What is 20% of 460? {=92 ~94 ~91 ~99} #difficulty: Medium #category: Aptitude
+
+::Q415:: Solve: 47 + 13 - 10 {=57 ~58 ~56 ~59} #difficulty: Medium #category: Verbal
+
+::Q416:: What is 46 + 50? {~97 ~93 ~105 =96} #difficulty: Medium #category: Data Structures
+
+::Q417:: What is 41 x 30? {~1231 ~1227 ~1242 =1230} #difficulty: Medium #category: Logical Reasoning
+
+::Q418:: If x = 25, what is x + 23? {~49 =48 ~47 ~51} #difficulty: Easy #category: Verbal
+
+::Q419:: What is 49 mod 49? {~1 ~2 ~3 =0} #difficulty: Easy #category: Aptitude
+
+::Q420:: What is the square of 23? {~552 ~506 =529 ~530} #difficulty: Hard #category: Software Engineering
+
+::Q421:: Find the value of (34 + 31) x 2 {~132 ~128 =130 ~134} #difficulty: Hard #category: Data Structures
+
+::Q422:: What is 35% of 250? {~89 ~85 ~94 =87} #difficulty: Easy #category: Aptitude
+
+::Q423:: Solve: 26 + 10 - 10 {~29 ~27 ~30 =28} #difficulty: Hard #category: Software Engineering
+
+::Q424:: What is 2 + 20? {~24 =22 ~20 ~29} #difficulty: Easy #category: Data Structures
+
+::Q425:: What is 50 x 21? {~1060 =1050 ~1040 ~1069} #difficulty: Hard #category: Operating Systems
+
+::Q426:: If x = 18, what is x + 18? {~37 ~35 ~39 =36} #difficulty: Easy #category: Technical
+
+::Q427:: What is 36 mod 14? {~9 ~10 ~11 =8} #difficulty: Easy #category: General Knowledge
+
+::Q428:: What is the square of 26? {~702 ~650 ~677 =676} #difficulty: Easy #category: Operating Systems
+
+::Q429:: Find the value of (19 + 47) x 2 {=132 ~134 ~130 ~136} #difficulty: Easy #category: Verbal
+
+::Q430:: What is 34% of 420? {~143 ~141 =142 ~150} #difficulty: Easy #category: Networking
+
+::Q431:: Solve: 15 + 24 - 3 {=33 ~34 ~32 ~35} #difficulty: Easy #category: Logical Reasoning
+
+::Q432:: What is 4 + 18? {~24 ~21 =22 ~31} #difficulty: Easy #category: DBMS
+
+::Q433:: What is 17 x 39? {~671 ~662 ~681 =663} #difficulty: Hard #category: Data Structures
+
+::Q434:: If x = 11, what is x + 35? {~47 ~45 =46 ~49} #difficulty: Easy #category: Software Engineering
+
+::Q435:: What is 29 mod 22? {~8 ~9 =7 ~10} #difficulty: Easy #category: Aptitude
+
+::Q436:: What is the square of 36? {~1332 ~1260 =1296 ~1297} #difficulty: Medium #category: Data Structures
+
+::Q437:: Find the value of (34 + 20) x 2 {~110 =108 ~106 ~112} #difficulty: Medium #category: Operating Systems
+
+::Q438:: What is 23% of 420? {~99 =96 ~95 ~102} #difficulty: Medium #category: Operating Systems
+
+::Q439:: Solve: 19 + 43 - 10 {~58 ~56 =57 ~59} #difficulty: Hard #category: Aptitude
+
+::Q440:: What is 6 + 6? {=12 ~17 ~10 ~21} #difficulty: Medium #category: DBMS
+
+::Q441:: What is 40 x 49? {~1969 =1960 ~1951 ~1978} #difficulty: Hard #category: DBMS
+
+::Q442:: If x = 26, what is x + 13? {~40 ~38 =39 ~42} #difficulty: Hard #category: Technical
+
+::Q443:: What is 24 mod 23? {~2 =1 ~3 ~4} #difficulty: Easy #category: Technical
+
+::Q444:: What is the square of 23? {~552 ~506 =529 ~530} #difficulty: Medium #category: Aptitude
+
+::Q445:: Find the value of (41 + 15) x 2 {=112 ~114 ~110 ~116} #difficulty: Medium #category: Logical Reasoning
+
+::Q446:: What is 25% of 410? {~105 ~100 ~110 =102} #difficulty: Medium #category: Data Structures
+
+::Q447:: Solve: 25 + 40 - 3 {~61 ~59 =60 ~62} #difficulty: Easy #category: Logical Reasoning
+
+::Q448:: What is 11 + 2? {~14 ~10 =13 ~21} #difficulty: Medium #category: Aptitude
+
+::Q449:: What is 37 x 28? {~1037 =1036 ~1034 ~1054} #difficulty: Medium #category: Aptitude
+
+::Q450:: If x = 3, what is x + 25? {=28 ~29 ~27 ~31} #difficulty: Hard #category: DBMS
+
+::Q451:: What is 5 mod 32? {~6 ~7 ~8 =5} #difficulty: Easy #category: Data Structures
+
+::Q452:: What is the square of 45? {~2070 ~1980 ~2026 =2025} #difficulty: Easy #category: Aptitude
+
+::Q453:: Find the value of (4 + 16) x 2 {~42 ~38 =40 ~44} #difficulty: Easy #category: General Knowledge
+
+::Q454:: What is 14% of 310? {~48 ~42 =43 ~50} #difficulty: Hard #category: Logical Reasoning
+
+::Q455:: Solve: 47 + 16 - 3 {~59 =58 ~57 ~60} #difficulty: Medium #category: Networking
+
+::Q456:: What is 29 + 17? {~49 ~44 ~56 =46} #difficulty: Medium #category: Networking
+
+::Q457:: What is 46 x 3? {~140 ~134 ~156 =138} #difficulty: Easy #category: Verbal
+
+::Q458:: If x = 5, what is x + 43? {~49 ~47 =48 ~51} #difficulty: Hard #category: Logical Reasoning
+
+::Q459:: What is 28 mod 31? {~29 ~30 ~31 =28} #difficulty: Medium #category: Logical Reasoning
+
+::Q460:: What is the square of 13? {~182 =169 ~156 ~170} #difficulty: Hard #category: DBMS
+
+::Q461:: Find the value of (10 + 32) x 2 {=84 ~86 ~82 ~88} #difficulty: Hard #category: DBMS
+
+::Q462:: What is 34% of 400? {~140 =136 ~134 ~145} #difficulty: Hard #category: Software Engineering
+
+::Q463:: Solve: 20 + 21 - 3 {~38 ~36 =37 ~39} #difficulty: Medium #category: Logical Reasoning
+
+::Q464:: What is 35 + 6? {~44 ~39 ~48 =41} #difficulty: Hard #category: Networking
+
+::Q465:: What is 8 x 32? {=256 ~261 ~250 ~268} #difficulty: Medium #category: Verbal
+
+::Q466:: If x = 19, what is x + 48? {~68 =67 ~66 ~70} #difficulty: Easy #category: DBMS
+
+::Q467:: What is 38 mod 3? {~3 =2 ~4 ~5} #difficulty: Easy #category: Aptitude
+
+::Q468:: What is the square of 44? {~1980 ~1892 =1936 ~1937} #difficulty: Medium #category: Operating Systems
+
+::Q469:: Find the value of (25 + 10) x 2 {=70 ~72 ~68 ~74} #difficulty: Easy #category: Data Structures
+
+::Q470:: What is 49% of 380? {=186 ~187 ~183 ~192} #difficulty: Easy #category: Data Structures
+
+::Q471:: Solve: 9 + 9 - 6 {~18 ~16 =17 ~19} #difficulty: Medium #category: General Knowledge
+
+::Q472:: What is 49 + 27? {=76 ~78 ~73 ~84} #difficulty: Hard #category: Data Structures
+
+::Q473:: What is 42 x 8? {~346 ~327 =336 ~350} #difficulty: Easy #category: Software Engineering
+
+::Q474:: If x = 35, what is x + 17? {~53 ~51 ~55 =52} #difficulty: Medium #category: Operating Systems
+
+::Q475:: What is 47 mod 8? {~8 =7 ~9 ~10} #difficulty: Hard #category: Technical
+
+::Q476:: What is the square of 50? {~2550 ~2450 =2500 ~2501} #difficulty: Medium #category: Operating Systems
+
+::Q477:: Find the value of (13 + 15) x 2 {~58 =56 ~54 ~60} #difficulty: Easy #category: Aptitude
+
+::Q478:: What is 26% of 270? {~75 ~67 =70 ~79} #difficulty: Hard #category: Networking
+
+::Q479:: Solve: 3 + 12 - 2 {~11 ~9 ~12 =10} #difficulty: Easy #category: Operating Systems
+
+::Q480:: What is 7 + 20? {~28 =27 ~24 ~33} #difficulty: Medium #category: Operating Systems
+
+::Q481:: What is 17 x 20? {=340 ~345 ~334 ~356} #difficulty: Medium #category: Networking
+
+::Q482:: If x = 28, what is x + 38? {=66 ~67 ~65 ~69} #difficulty: Hard #category: Software Engineering
+
+::Q483:: What is 5 mod 17? {~6 =5 ~7 ~8} #difficulty: Hard #category: Aptitude
+
+::Q484:: What is the square of 16? {~272 =256 ~240 ~257} #difficulty: Hard #category: Verbal
+
+::Q485:: Find the value of (17 + 4) x 2 {~44 ~40 ~46 =42} #difficulty: Hard #category: Networking
+
+::Q486:: What is 39% of 180? {~73 =70 ~67 ~79} #difficulty: Easy #category: Technical
+
+::Q487:: Solve: 17 + 6 - 6 {~14 ~12 ~15 =13} #difficulty: Medium #category: Technical
+
+::Q488:: What is 41 + 8? {~54 ~47 =49 ~55} #difficulty: Medium #category: DBMS
+
+::Q489:: What is 29 x 5? {=145 ~150 ~144 ~158} #difficulty: Medium #category: Verbal
+
+::Q490:: If x = 42, what is x + 36? {=78 ~79 ~77 ~81} #difficulty: Medium #category: Software Engineering
+
+::Q491:: What is 31 mod 27? {=4 ~5 ~6 ~7} #difficulty: Easy #category: Logical Reasoning
+
+::Q492:: What is the square of 43? {~1892 ~1806 ~1850 =1849} #difficulty: Medium #category: Data Structures
+
+::Q493:: Find the value of (39 + 31) x 2 {~142 =140 ~138 ~144} #difficulty: Hard #category: Networking
+
+::Q494:: What is 3% of 80? {~7 =2 ~-1 ~8} #difficulty: Hard #category: Operating Systems
+
+::Q495:: Solve: 33 + 38 - 3 {~68 =67 ~66 ~69} #difficulty: Easy #category: Data Structures
+
+::Q496:: What is 19 + 3? {~26 ~21 =22 ~29} #difficulty: Medium #category: Software Engineering
+
+::Q497:: What is 43 x 27? {~1167 ~1152 ~1175 =1161} #difficulty: Medium #category: Software Engineering
+
+::Q498:: If x = 49, what is x + 39? {~89 ~87 ~91 =88} #difficulty: Hard #category: Operating Systems
+
+::Q499:: What is 23 mod 23? {=0 ~1 ~2 ~3} #difficulty: Easy #category: Aptitude
+
+::Q500:: What is the square of 30? {~930 ~870 ~901 =900} #difficulty: Hard #category: Verbal
+
+::Q501:: Find the value of (37 + 50) x 2 {~176 ~172 ~178 =174} #difficulty: Medium #category: DBMS
+
+::Q502:: What is 2% of 230? {~8 =4 ~2 ~13} #difficulty: Hard #category: Networking
+
+::Q503:: Solve: 24 + 49 - 4 {~66 =65 ~64 ~67} #difficulty: Medium #category: DBMS
+
+::Q504:: What is 4 + 42? {~50 ~45 ~55 =46} #difficulty: Easy #category: Data Structures
+
+::Q505:: What is 37 x 19? {~706 =703 ~696 ~715} #difficulty: Medium #category: Software Engineering
+
+::Q506:: If x = 15, what is x + 7? {=22 ~23 ~21 ~25} #difficulty: Medium #category: Software Engineering
+
+::Q507:: What is 39 mod 27? {=12 ~13 ~14 ~15} #difficulty: Hard #category: Logical Reasoning
+
+::Q508:: What is the square of 45? {~2070 =2025 ~1980 ~2026} #difficulty: Hard #category: Networking
+
+::Q509:: Find the value of (43 + 35) x 2 {~158 ~154 ~160 =156} #difficulty: Hard #category: Logical Reasoning
+
+::Q510:: What is 34% of 50? {~21 ~15 ~23 =17} #difficulty: Hard #category: Operating Systems
+
+::Q511:: Solve: 26 + 8 - 1 {~30 =29 ~28 ~31} #difficulty: Easy #category: DBMS
+
+::Q512:: What is 9 + 19? {=28 ~33 ~25 ~36} #difficulty: Easy #category: Logical Reasoning
+
+::Q513:: What is 6 x 33? {~207 ~192 ~217 =198} #difficulty: Easy #category: General Knowledge
+
+::Q514:: If x = 28, what is x + 48? {~77 =76 ~75 ~79} #difficulty: Medium #category: Software Engineering
+
+::Q515:: What is 22 mod 17? {~6 ~7 =5 ~8} #difficulty: Medium #category: Operating Systems
+
+::Q516:: What is the square of 16? {~272 ~240 ~257 =256} #difficulty: Medium #category: General Knowledge
+
+::Q517:: Find the value of (29 + 13) x 2 {~86 ~82 =84 ~88} #difficulty: Easy #category: Aptitude
+
+::Q518:: What is 25% of 430? {=107 ~110 ~106 ~116} #difficulty: Hard #category: Logical Reasoning
+
+::Q519:: Solve: 23 + 4 - 7 {=20 ~21 ~19 ~22} #difficulty: Hard #category: Data Structures
+
+::Q520:: What is 49 + 40? {~94 =89 ~86 ~99} #difficulty: Medium #category: General Knowledge
+
+::Q521:: What is 21 x 12? {=252 ~261 ~250 ~270} #difficulty: Medium #category: Logical Reasoning
+
+::Q522:: If x = 10, what is x + 3? {~14 ~12 =13 ~16} #difficulty: Medium #category: Logical Reasoning
+
+::Q523:: What is 8 mod 6? {~3 ~4 =2 ~5} #difficulty: Medium #category: Networking
+
+::Q524:: What is the square of 49? {=2401 ~2450 ~2352 ~2402} #difficulty: Easy #category: General Knowledge
+
+::Q525:: Find the value of (47 + 36) x 2 {~168 =166 ~164 ~170} #difficulty: Medium #category: Software Engineering
+
+::Q526:: What is 15% of 140? {~25 ~20 ~27 =21} #difficulty: Hard #category: General Knowledge
+
+::Q527:: Solve: 37 + 47 - 9 {~82 ~80 =81 ~83} #difficulty: Hard #category: Aptitude
+
+::Q528:: What is 14 + 1? {=15 ~20 ~14 ~24} #difficulty: Medium #category: Networking
+
+::Q529:: What is 2 x 4? {~14 =8 ~4 ~24} #difficulty: Hard #category: Aptitude
+
+::Q530:: If x = 33, what is x + 19? {~53 ~51 =52 ~55} #difficulty: Hard #category: Technical
+
+::Q531:: What is 49 mod 26? {~24 =23 ~25 ~26} #difficulty: Easy #category: Technical
+
+::Q532:: What is the square of 5? {~30 =25 ~20 ~26} #difficulty: Easy #category: Data Structures
+
+::Q533:: Find the value of (19 + 26) x 2 {~92 =90 ~88 ~94} #difficulty: Hard #category: Verbal
+
+::Q534:: What is 13% of 110? {~18 ~11 ~21 =14} #difficulty: Medium #category: Operating Systems
+
+::Q535:: Solve: 9 + 5 - 2 {=10 ~11 ~9 ~12} #difficulty: Hard #category: Software Engineering
+
+::Q536:: What is 1 + 18? {~23 =19 ~18 ~27} #difficulty: Easy #category: DBMS
+
+::Q537:: What is 1 x 4? {~11 ~3 ~21 =4} #difficulty: Easy #category: Software Engineering
+
+::Q538:: If x = 37, what is x + 10? {=47 ~48 ~46 ~50} #difficulty: Medium #category: General Knowledge
+
+::Q539:: What is 15 mod 17? {=15 ~16 ~17 ~18} #difficulty: Medium #category: Logical Reasoning
+
+::Q540:: What is the square of 15? {~240 ~210 =225 ~226} #difficulty: Medium #category: Operating Systems
+
+::Q541:: Find the value of (31 + 40) x 2 {~144 =142 ~140 ~146} #difficulty: Easy #category: Data Structures
+
+::Q542:: What is 14% of 210? {~33 ~26 ~36 =29} #difficulty: Hard #category: Operating Systems
+
+::Q543:: Solve: 23 + 47 - 1 {~67 =66 ~65 ~68} #difficulty: Easy #category: Logical Reasoning
+
+::Q544:: What is 40 + 35? {~78 =75 ~72 ~84} #difficulty: Hard #category: Software Engineering
+
+::Q545:: What is 2 x 41? {~84 =82 ~81 ~98} #difficulty: Hard #category: Data Structures
+
+::Q546:: If x = 45, what is x + 4? {~50 ~48 =49 ~52} #difficulty: Medium #category: Operating Systems
+
+::Q547:: What is 22 mod 20? {~3 ~4 =2 ~5} #difficulty: Hard #category: DBMS
+
+::Q548:: What is the square of 21? {=441 ~462 ~420 ~442} #difficulty: Hard #category: Logical Reasoning
+
+::Q549:: Find the value of (30 + 17) x 2 {~96 =94 ~92 ~98} #difficulty: Easy #category: Logical Reasoning
+
+::Q550:: What is 4% of 10? {~5 ~-3 ~6 =0} #difficulty: Medium #category: General Knowledge
+
+::Q551:: Solve: 22 + 3 - 6 {~17 ~15 ~18 =16} #difficulty: Easy #category: Networking
+
+::Q552:: What is 38 + 27? {~69 =65 ~63 ~75} #difficulty: Hard #category: Networking
+
+::Q553:: What is 22 x 2? {~53 ~39 =44 ~59} #difficulty: Medium #category: Technical
+
+::Q554:: If x = 6, what is x + 40? {~47 ~45 =46 ~49} #difficulty: Hard #category: Logical Reasoning
+
+::Q555:: What is 7 mod 10? {=7 ~8 ~9 ~10} #difficulty: Hard #category: Aptitude
+
+::Q556:: What is the square of 34? {=1156 ~1190 ~1122 ~1157} #difficulty: Easy #category: Logical Reasoning
+
+::Q557:: Find the value of (2 + 3) x 2 {~12 ~8 =10 ~14} #difficulty: Hard #category: Software Engineering
+
+::Q558:: What is 24% of 370? {~90 ~86 ~95 =88} #difficulty: Hard #category: Technical
+
+::Q559:: Solve: 49 + 32 - 1 {~72 =71 ~70 ~73} #difficulty: Easy #category: Aptitude
+
+::Q560:: What is 16 + 32? {~50 =48 ~46 ~58} #difficulty: Hard #category: Aptitude
+
+::Q561:: What is 47 x 1? {~57 ~46 =47 ~63} #difficulty: Easy #category: General Knowledge
+
+::Q562:: If x = 38, what is x + 22? {~61 =60 ~59 ~63} #difficulty: Medium #category: Software Engineering
+
+::Q563:: What is 2 mod 6? {~3 ~4 =2 ~5} #difficulty: Hard #category: General Knowledge
+
+::Q564:: What is the square of 48? {~2352 ~2256 =2304 ~2305} #difficulty: Medium #category: Technical
+
+::Q565:: Find the value of (36 + 30) x 2 {~134 ~130 =132 ~136} #difficulty: Hard #category: General Knowledge
+
+::Q566:: What is 22% of 30? {~9 ~4 ~12 =6} #difficulty: Easy #category: General Knowledge
+
+::Q567:: Solve: 29 + 34 - 1 {=54 ~55 ~53 ~56} #difficulty: Easy #category: Data Structures
+
+::Q568:: What is 31 + 33? {~68 ~61 ~70 =64} #difficulty: Medium #category: Aptitude
+
+::Q569:: What is 31 x 14? {~444 ~427 ~451 =434} #difficulty: Hard #category: General Knowledge
+
+::Q570:: If x = 29, what is x + 1? {~31 =30 ~29 ~33} #difficulty: Easy #category: Software Engineering
+
+::Q571:: What is 14 mod 14? {~1 ~2 ~3 =0} #difficulty: Medium #category: Networking
+
+::Q572:: What is the square of 2? {~6 ~2 ~5 =4} #difficulty: Easy #category: Logical Reasoning
+
+::Q573:: Find the value of (45 + 4) x 2 {~100 ~96 =98 ~102} #difficulty: Hard #category: Software Engineering
+
+::Q574:: What is 4% of 80? {~6 =3 ~0 ~12} #difficulty: Easy #category: DBMS
+
+::Q575:: Solve: 50 + 44 - 7 {~93 =92 ~91 ~94} #difficulty: Hard #category: Data Structures
+
+::Q576:: What is 20 + 16? {=36 ~40 ~34 ~45} #difficulty: Hard #category: Software Engineering
+
+::Q577:: What is 32 x 20? {~646 ~633 ~656 =640} #difficulty: Medium #category: Verbal
+
+::Q578:: If x = 19, what is x + 36? {~56 =55 ~54 ~58} #difficulty: Easy #category: Technical
+
+::Q579:: What is 27 mod 27? {~1 ~2 =0 ~3} #difficulty: Hard #category: Verbal
+
+::Q580:: What is the square of 2? {~6 ~2 ~5 =4} #difficulty: Hard #category: Aptitude
+
+::Q581:: Find the value of (46 + 23) x 2 {~140 ~136 =138 ~142} #difficulty: Easy #category: Verbal
+
+::Q582:: What is 50% of 80? {~43 ~37 ~46 =40} #difficulty: Hard #category: Logical Reasoning
+
+::Q583:: Solve: 6 + 45 - 3 {~47 ~45 =46 ~48} #difficulty: Easy #category: Logical Reasoning
+
+::Q584:: What is 3 + 7? {~14 =10 ~7 ~19} #difficulty: Medium #category: Networking
+
+::Q585:: What is 15 x 47? {~712 ~703 ~718 =705} #difficulty: Hard #category: Software Engineering
+
+::Q586:: If x = 2, what is x + 31? {~34 ~32 ~36 =33} #difficulty: Hard #category: General Knowledge
+
+::Q587:: What is 25 mod 39? {~26 =25 ~27 ~28} #difficulty: Medium #category: Networking
+
+::Q588:: What is the square of 29? {~870 ~812 =841 ~842} #difficulty: Hard #category: DBMS
+
+::Q589:: Find the value of (25 + 47) x 2 {=144 ~146 ~142 ~148} #difficulty: Medium #category: Operating Systems
+
+::Q590:: What is 39% of 450? {~180 ~173 =175 ~184} #difficulty: Easy #category: Verbal
+
+::Q591:: Solve: 31 + 1 - 8 {~27 =26 ~25 ~28} #difficulty: Hard #category: Networking
+
+::Q592:: What is 18 + 28? {~47 ~44 =46 ~53} #difficulty: Hard #category: Aptitude
+
+::Q593:: What is 25 x 48? {=1200 ~1201 ~1195 ~1214} #difficulty: Medium #category: Aptitude
+
+::Q594:: If x = 24, what is x + 30? {=54 ~55 ~53 ~57} #difficulty: Hard #category: DBMS
+
+::Q595:: What is 20 mod 46? {~21 ~22 ~23 =20} #difficulty: Medium #category: Technical
+
+::Q596:: What is the square of 19? {~380 =361 ~342 ~362} #difficulty: Medium #category: Operating Systems
+
+::Q597:: Find the value of (28 + 9) x 2 {~76 ~72 ~78 =74} #difficulty: Easy #category: Data Structures
+
+::Q598:: What is 35% of 80? {~32 ~27 =28 ~37} #difficulty: Easy #category: Software Engineering
+
+::Q599:: Solve: 28 + 14 - 9 {~36 ~34 ~37 =35} #difficulty: Hard #category: Data Structures
+
+::Q600:: What is 40 + 10? {=50 ~52 ~49 ~56} #difficulty: Hard #category: Operating Systems
+
+::Q601:: What is 11 x 48? {=528 ~535 ~519 ~540} #difficulty: Medium #category: General Knowledge
+
+::Q602:: If x = 45, what is x + 12? {~58 ~56 ~60 =57} #difficulty: Hard #category: DBMS
+
+::Q603:: What is 28 mod 4? {=0 ~1 ~2 ~3} #difficulty: Medium #category: DBMS
+
+::Q604:: What is the square of 38? {~1482 =1444 ~1406 ~1445} #difficulty: Easy #category: Verbal
+
+::Q605:: Find the value of (3 + 36) x 2 {~80 =78 ~76 ~82} #difficulty: Medium #category: Logical Reasoning
+
+::Q606:: What is 42% of 10? {~5 ~3 =4 ~11} #difficulty: Easy #category: Data Structures
+
+::Q607:: Solve: 11 + 4 - 8 {~12 =11 ~10 ~13} #difficulty: Medium #category: Verbal
+
+::Q608:: What is 48 + 14? {~65 ~59 ~71 =62} #difficulty: Easy #category: Data Structures
+
+::Q609:: What is 37 x 30? {~1114 ~1106 =1110 ~1127} #difficulty: Easy #category: Networking
+
+::Q610:: If x = 26, what is x + 17? {~44 ~42 ~46 =43} #difficulty: Medium #category: Aptitude
+
+::Q611:: What is 36 mod 11? {~4 ~5 =3 ~6} #difficulty: Easy #category: Operating Systems
+
+::Q612:: What is the square of 38? {~1482 =1444 ~1406 ~1445} #difficulty: Hard #category: Technical
+
+::Q613:: Find the value of (30 + 29) x 2 {~120 =118 ~116 ~122} #difficulty: Hard #category: Software Engineering
+
+::Q614:: What is 29% of 370? {~112 ~106 =107 ~116} #difficulty: Hard #category: Networking
+
+::Q615:: Solve: 27 + 16 - 4 {~36 ~34 ~37 =35} #difficulty: Medium #category: General Knowledge
+
+::Q616:: What is 20 + 35? {~56 ~54 =55 ~63} #difficulty: Medium #category: General Knowledge
+
+::Q617:: What is 11 x 28? {~316 ~301 ~327 =308} #difficulty: Hard #category: Networking
+
+::Q618:: If x = 22, what is x + 4? {~27 =26 ~25 ~29} #difficulty: Easy #category: General Knowledge
+
+::Q619:: What is 11 mod 20? {~12 =11 ~13 ~14} #difficulty: Medium #category: DBMS
+
+::Q620:: What is the square of 6? {=36 ~42 ~30 ~37} #difficulty: Easy #category: Logical Reasoning
+
+::Q621:: Find the value of (9 + 30) x 2 {~80 ~76 =78 ~82} #difficulty: Medium #category: Aptitude
+
+::Q622:: What is 36% of 170? {~63 ~59 ~69 =61} #difficulty: Medium #category: Aptitude
+
+::Q623:: Solve: 50 + 20 - 10 {~61 ~59 ~62 =60} #difficulty: Medium #category: Networking
+
+::Q624:: What is 42 + 36? {~83 ~76 ~88 =78} #difficulty: Easy #category: Networking
+
+::Q625:: What is 3 x 48? {~152 ~139 =144 ~156} #difficulty: Medium #category: Verbal
+
+::Q626:: If x = 49, what is x + 39? {~89 =88 ~87 ~91} #difficulty: Medium #category: Networking
+
+::Q627:: What is 5 mod 34? {~6 ~7 ~8 =5} #difficulty: Hard #category: Data Structures
+
+::Q628:: What is the square of 25? {~650 ~600 ~626 =625} #difficulty: Medium #category: Data Structures
+
+::Q629:: Find the value of (8 + 30) x 2 {~78 ~74 =76 ~80} #difficulty: Medium #category: Verbal
+
+::Q630:: What is 17% of 70? {~14 ~8 ~19 =11} #difficulty: Easy #category: Networking
+
+::Q631:: Solve: 12 + 39 - 4 {=45 ~46 ~44 ~47} #difficulty: Easy #category: Verbal
+
+::Q632:: What is 47 + 19? {~68 ~64 =66 ~75} #difficulty: Hard #category: Verbal
+
+::Q633:: What is 40 x 18? {~724 =720 ~719 ~735} #difficulty: Easy #category: Technical
+
+::Q634:: If x = 13, what is x + 8? {~22 ~20 =21 ~24} #difficulty: Medium #category: General Knowledge
+
+::Q635:: What is 12 mod 14? {~13 ~14 =12 ~15} #difficulty: Medium #category: Aptitude
+
+::Q636:: What is the square of 16? {~272 ~240 =256 ~257} #difficulty: Easy #category: Logical Reasoning
+
+::Q637:: Find the value of (25 + 18) x 2 {~88 ~84 ~90 =86} #difficulty: Medium #category: DBMS
+
+::Q638:: What is 5% of 370? {=18 ~20 ~17 ~24} #difficulty: Easy #category: Technical
+
+::Q639:: Solve: 19 + 7 - 5 {~24 ~22 =23 ~25} #difficulty: Easy #category: General Knowledge
+
+::Q640:: What is 30 + 3? {=33 ~38 ~30 ~41} #difficulty: Hard #category: Verbal
+
+::Q641:: What is 13 x 11? {=143 ~144 ~133 ~154} #difficulty: Easy #category: Aptitude
+
+::Q642:: If x = 27, what is x + 16? {~44 =43 ~42 ~46} #difficulty: Easy #category: General Knowledge
+
+::Q643:: What is 42 mod 16? {~11 =10 ~12 ~13} #difficulty: Medium #category: Aptitude
+
+::Q644:: What is the square of 4? {~20 =16 ~12 ~17} #difficulty: Easy #category: Data Structures
+
+::Q645:: Find the value of (10 + 49) x 2 {~120 =118 ~116 ~122} #difficulty: Easy #category: Data Structures
+
+::Q646:: What is 48% of 440? {~212 =211 ~210 ~218} #difficulty: Easy #category: Technical
+
+::Q647:: Solve: 47 + 28 - 9 {~66 ~64 ~67 =65} #difficulty: Easy #category: Operating Systems
+
+::Q648:: What is 10 + 48? {~63 ~56 ~66 =58} #difficulty: Easy #category: Verbal
+
+::Q649:: What is 46 x 30? {~1384 ~1375 =1380 ~1394} #difficulty: Easy #category: Networking
+
+::Q650:: If x = 40, what is x + 18? {=58 ~59 ~57 ~61} #difficulty: Hard #category: Networking
+
+::Q651:: What is 37 mod 42? {~38 =37 ~39 ~40} #difficulty: Medium #category: Technical
+
+::Q652:: What is the square of 46? {~2162 ~2070 =2116 ~2117} #difficulty: Medium #category: Software Engineering
+
+::Q653:: Find the value of (7 + 2) x 2 {~20 ~16 =18 ~22} #difficulty: Medium #category: Aptitude
+
+::Q654:: What is 35% of 390? {~139 ~133 =136 ~143} #difficulty: Easy #category: Logical Reasoning
+
+::Q655:: Solve: 14 + 35 - 7 {~49 ~47 =48 ~50} #difficulty: Medium #category: DBMS
+
+::Q656:: What is 2 + 35? {=37 ~38 ~35 ~47} #difficulty: Medium #category: Software Engineering
+
+::Q657:: What is 37 x 38? {~1409 =1406 ~1396 ~1417} #difficulty: Easy #category: Networking
+
+::Q658:: If x = 1, what is x + 31? {=32 ~33 ~31 ~35} #difficulty: Hard #category: Software Engineering
+
+::Q659:: What is 36 mod 44? {~37 ~38 ~39 =36} #difficulty: Medium #category: Verbal
+
+::Q660:: What is the square of 4? {~20 ~12 =16 ~17} #difficulty: Medium #category: DBMS
+
+::Q661:: Find the value of (19 + 34) x 2 {=106 ~108 ~104 ~110} #difficulty: Easy #category: Data Structures
+
+::Q662:: What is 7% of 300? {=21 ~24 ~19 ~29} #difficulty: Hard #category: Technical
+
+::Q663:: Solve: 43 + 40 - 1 {~83 ~81 =82 ~84} #difficulty: Easy #category: Logical Reasoning
+
+::Q664:: What is 43 + 26? {~70 =69 ~68 ~77} #difficulty: Easy #category: Logical Reasoning
+
+::Q665:: What is 1 x 40? {=40 ~46 ~39 ~53} #difficulty: Medium #category: Networking
+
+::Q666:: If x = 11, what is x + 3? {=14 ~15 ~13 ~17} #difficulty: Easy #category: Verbal
+
+::Q667:: What is 25 mod 15? {~11 =10 ~12 ~13} #difficulty: Hard #category: Networking
+
+::Q668:: What is the square of 41? {~1722 =1681 ~1640 ~1682} #difficulty: Easy #category: Aptitude
+
+::Q669:: Find the value of (22 + 5) x 2 {~56 =54 ~52 ~58} #difficulty: Easy #category: Operating Systems
+
+::Q670:: What is 23% of 100? {~28 ~22 =23 ~32} #difficulty: Medium #category: Logical Reasoning
+
+::Q671:: Solve: 27 + 26 - 1 {~50 ~48 ~51 =49} #difficulty: Medium #category: Logical Reasoning
+
+::Q672:: What is 10 + 9? {~23 ~16 ~28 =19} #difficulty: Easy #category: Data Structures
+
+::Q673:: What is 48 x 49? {=2352 ~2354 ~2351 ~2365} #difficulty: Hard #category: General Knowledge
+
+::Q674:: If x = 9, what is x + 47? {=56 ~57 ~55 ~59} #difficulty: Medium #category: Data Structures
+
+::Q675:: What is 11 mod 28? {~12 ~13 ~14 =11} #difficulty: Hard #category: Data Structures
+
+::Q676:: What is the square of 16? {~272 =256 ~240 ~257} #difficulty: Easy #category: Logical Reasoning
+
+::Q677:: Find the value of (50 + 2) x 2 {~106 =104 ~102 ~108} #difficulty: Medium #category: Software Engineering
+
+::Q678:: What is 7% of 450? {~33 ~28 ~37 =31} #difficulty: Easy #category: Software Engineering
+
+::Q679:: Solve: 29 + 34 - 8 {~60 =59 ~58 ~61} #difficulty: Hard #category: Verbal
+
+::Q680:: What is 5 + 35? {~42 ~37 =40 ~50} #difficulty: Medium #category: General Knowledge
+
+::Q681:: What is 27 x 50? {~1354 =1350 ~1349 ~1363} #difficulty: Easy #category: Networking
+
+::Q682:: If x = 49, what is x + 11? {~61 =60 ~59 ~63} #difficulty: Hard #category: Software Engineering
+
+::Q683:: What is 24 mod 16? {~9 =8 ~10 ~11} #difficulty: Hard #category: Technical
+
+::Q684:: What is the square of 24? {~600 ~552 ~577 =576} #difficulty: Easy #category: Networking
+
+::Q685:: Find the value of (31 + 42) x 2 {~148 =146 ~144 ~150} #difficulty: Easy #category: Technical
+
+::Q686:: What is 45% of 40? {~20 ~15 ~24 =18} #difficulty: Easy #category: Software Engineering
+
+::Q687:: Solve: 29 + 2 - 1 {~31 =30 ~29 ~32} #difficulty: Medium #category: Aptitude
+
+::Q688:: What is 26 + 45? {~76 ~70 =71 ~77} #difficulty: Hard #category: Operating Systems
+
+::Q689:: What is 28 x 41? {~1150 ~1146 ~1167 =1148} #difficulty: Medium #category: Operating Systems
+
+::Q690:: If x = 5, what is x + 10? {~16 ~14 ~18 =15} #difficulty: Hard #category: Verbal
+
+::Q691:: What is 20 mod 6? {~3 ~4 =2 ~5} #difficulty: Easy #category: Aptitude
+
+::Q692:: What is the square of 23? {=529 ~552 ~506 ~530} #difficulty: Hard #category: Software Engineering
+
+::Q693:: Find the value of (19 + 29) x 2 {~98 ~94 ~100 =96} #difficulty: Easy #category: Logical Reasoning
+
+::Q694:: What is 4% of 60? {~5 ~-1 =2 ~10} #difficulty: Hard #category: General Knowledge
+
+::Q695:: Solve: 28 + 22 - 1 {=47 ~48 ~46 ~49} #difficulty: Easy #category: Networking
+
+::Q696:: What is 36 + 41? {~81 ~74 ~85 =77} #difficulty: Easy #category: DBMS
+
+::Q697:: What is 21 x 29? {~614 =609 ~603 ~628} #difficulty: Hard #category: Software Engineering
+
+::Q698:: If x = 50, what is x + 16? {~67 =66 ~65 ~69} #difficulty: Hard #category: DBMS
+
+::Q699:: What is 48 mod 49? {=48 ~49 ~50 ~51} #difficulty: Easy #category: Technical
+
+::Q700:: What is the square of 33? {~1122 =1089 ~1056 ~1090} #difficulty: Hard #category: Logical Reasoning
+
+::Q701:: Find the value of (36 + 34) x 2 {~142 =140 ~138 ~144} #difficulty: Easy #category: Software Engineering
+
+::Q702:: What is 18% of 470? {~87 =84 ~81 ~91} #difficulty: Medium #category: Aptitude
+
+::Q703:: Solve: 2 + 39 - 2 {~36 ~34 ~37 =35} #difficulty: Medium #category: Technical
+
+::Q704:: What is 30 + 28? {~61 ~56 =58 ~68} #difficulty: Hard #category: DBMS
+
+::Q705:: What is 46 x 31? {~1429 ~1423 =1426 ~1445} #difficulty: Hard #category: Verbal
+
+::Q706:: If x = 12, what is x + 10? {=22 ~23 ~21 ~25} #difficulty: Hard #category: General Knowledge
+
+::Q707:: What is 7 mod 39? {~8 =7 ~9 ~10} #difficulty: Easy #category: Data Structures
+
+::Q708:: What is the square of 15? {~240 ~210 =225 ~226} #difficulty: Easy #category: Verbal
+
+::Q709:: Find the value of (48 + 21) x 2 {~140 ~136 =138 ~142} #difficulty: Easy #category: Logical Reasoning
+
+::Q710:: What is 2% of 300? {~10 =6 ~3 ~12} #difficulty: Easy #category: Data Structures
+
+::Q711:: Solve: 42 + 44 - 3 {=77 ~78 ~76 ~79} #difficulty: Medium #category: Data Structures
+
+::Q712:: What is 40 + 21? {=61 ~62 ~58 ~68} #difficulty: Hard #category: Aptitude
+
+::Q713:: What is 49 x 36? {~1767 ~1758 ~1776 =1764} #difficulty: Hard #category: Networking
+
+::Q714:: If x = 42, what is x + 26? {~69 ~67 =68 ~71} #difficulty: Medium #category: DBMS
+
+::Q715:: What is 22 mod 42? {~23 ~24 =22 ~25} #difficulty: Hard #category: Operating Systems
+
+::Q716:: What is the square of 3? {~12 ~6 ~10 =9} #difficulty: Easy #category: Verbal
+
+::Q717:: Find the value of (16 + 7) x 2 {~48 ~44 ~50 =46} #difficulty: Easy #category: Operating Systems
+
+::Q718:: What is 29% of 420? {~123 ~119 =121 ~128} #difficulty: Medium #category: Operating Systems
+
+::Q719:: Solve: 2 + 4 - 1 {=-3 ~-2 ~-4 ~-1} #difficulty: Medium #category: Operating Systems
+
+::Q720:: What is 50 + 25? {~79 ~73 =75 ~84} #difficulty: Easy #category: Logical Reasoning
+
+::Q721:: What is 48 x 26? {~1254 ~1239 ~1267 =1248} #difficulty: Hard #category: Software Engineering
+
+::Q722:: If x = 7, what is x + 35? {~43 ~41 ~45 =42} #difficulty: Hard #category: General Knowledge
+
+::Q723:: What is 18 mod 16? {~3 =2 ~4 ~5} #difficulty: Easy #category: Logical Reasoning
+
+::Q724:: What is the square of 6? {~42 =36 ~30 ~37} #difficulty: Easy #category: Verbal
+
+::Q725:: Find the value of (22 + 12) x 2 {~70 ~66 =68 ~72} #difficulty: Medium #category: Logical Reasoning
+
+::Q726:: What is 32% of 400? {~131 ~125 ~136 =128} #difficulty: Medium #category: Logical Reasoning
+
+::Q727:: Solve: 17 + 39 - 6 {~56 =55 ~54 ~57} #difficulty: Easy #category: General Knowledge
+
+::Q728:: What is 28 + 12? {~44 ~38 ~47 =40} #difficulty: Hard #category: Data Structures
+
+::Q729:: What is 50 x 30? {~1501 ~1491 =1500 ~1519} #difficulty: Easy #category: Networking
+
+::Q730:: If x = 42, what is x + 21? {~64 ~62 ~66 =63} #difficulty: Easy #category: Technical
+
+::Q731:: What is 4 mod 11? {~5 =4 ~6 ~7} #difficulty: Hard #category: Networking
+
+::Q732:: What is the square of 27? {~756 =729 ~702 ~730} #difficulty: Medium #category: Data Structures
+
+::Q733:: Find the value of (30 + 39) x 2 {=138 ~140 ~136 ~142} #difficulty: Hard #category: Logical Reasoning
+
+::Q734:: What is 40% of 350? {~141 =140 ~137 ~149} #difficulty: Medium #category: Logical Reasoning
+
+::Q735:: Solve: 20 + 12 - 8 {~31 ~29 =30 ~32} #difficulty: Hard #category: Verbal
+
+::Q736:: What is 26 + 50? {=76 ~80 ~75 ~85} #difficulty: Hard #category: Technical
+
+::Q737:: What is 33 x 32? {~1057 ~1046 ~1072 =1056} #difficulty: Easy #category: Aptitude
+
+::Q738:: If x = 37, what is x + 18? {~56 =55 ~54 ~58} #difficulty: Hard #category: Logical Reasoning
+
+::Q739:: What is 22 mod 47? {~23 =22 ~24 ~25} #difficulty: Easy #category: DBMS
+
+::Q740:: What is the square of 29? {~870 =841 ~812 ~842} #difficulty: Medium #category: Logical Reasoning
+
+::Q741:: Find the value of (23 + 27) x 2 {~102 ~98 =100 ~104} #difficulty: Medium #category: DBMS
+
+::Q742:: What is 43% of 340? {~150 ~144 ~154 =146} #difficulty: Easy #category: Verbal
+
+::Q743:: Solve: 2 + 2 - 4 {~0 ~-2 =-1 ~1} #difficulty: Hard #category: Operating Systems
+
+::Q744:: What is 46 + 33? {~84 ~76 =79 ~87} #difficulty: Hard #category: Verbal
+
+::Q745:: What is 29 x 18? {=522 ~524 ~515 ~540} #difficulty: Easy #category: Networking
+
+::Q746:: If x = 6, what is x + 8? {=14 ~15 ~13 ~17} #difficulty: Hard #category: Software Engineering
+
+::Q747:: What is 48 mod 28? {~21 =20 ~22 ~23} #difficulty: Easy #category: Logical Reasoning
+
+::Q748:: What is the square of 39? {~1560 ~1482 =1521 ~1522} #difficulty: Medium #category: Verbal
+
+::Q749:: Find the value of (30 + 50) x 2 {=160 ~162 ~158 ~164} #difficulty: Medium #category: General Knowledge
+
+::Q750:: What is 29% of 480? {~141 ~136 ~147 =139} #difficulty: Medium #category: DBMS
+
+::Q751:: Solve: 5 + 21 - 2 {~24 ~22 =23 ~25} #difficulty: Easy #category: Verbal
+
+::Q752:: What is 48 + 1? {~52 ~47 =49 ~55} #difficulty: Hard #category: Aptitude
+
+::Q753:: What is 29 x 11? {~322 =319 ~315 ~331} #difficulty: Medium #category: Operating Systems
+
+::Q754:: If x = 6, what is x + 5? {~12 ~10 ~14 =11} #difficulty: Easy #category: Operating Systems
+
+::Q755:: What is 3 mod 27? {~4 ~5 ~6 =3} #difficulty: Medium #category: Data Structures
+
+::Q756:: What is the square of 4? {~20 =16 ~12 ~17} #difficulty: Medium #category: Operating Systems
+
+::Q757:: Find the value of (25 + 35) x 2 {=120 ~122 ~118 ~124} #difficulty: Easy #category: Aptitude
+
+::Q758:: What is 25% of 190? {~48 =47 ~44 ~54} #difficulty: Medium #category: General Knowledge
+
+::Q759:: Solve: 11 + 18 - 9 {=26 ~27 ~25 ~28} #difficulty: Easy #category: Verbal
+
+::Q760:: What is 44 + 1? {~49 =45 ~42 ~52} #difficulty: Medium #category: DBMS
+
+::Q761:: What is 18 x 30? {=540 ~550 ~534 ~558} #difficulty: Medium #category: Verbal
+
+::Q762:: If x = 36, what is x + 3? {~40 ~38 ~42 =39} #difficulty: Hard #category: Technical
+
+::Q763:: What is 49 mod 20? {~10 ~11 =9 ~12} #difficulty: Hard #category: Aptitude
+
+::Q764:: What is the square of 40? {~1640 =1600 ~1560 ~1601} #difficulty: Hard #category: General Knowledge
+
+::Q765:: Find the value of (43 + 33) x 2 {=152 ~154 ~150 ~156} #difficulty: Hard #category: Logical Reasoning
+
+::Q766:: What is 29% of 230? {~69 ~65 ~75 =66} #difficulty: Hard #category: Operating Systems
+
+::Q767:: Solve: 36 + 6 - 8 {~41 ~39 =40 ~42} #difficulty: Easy #category: DBMS
+
+::Q768:: What is 24 + 16? {~42 ~39 =40 ~47} #difficulty: Easy #category: Networking
+
+::Q769:: What is 42 x 4? {~170 ~160 =168 ~188} #difficulty: Hard #category: Networking
+
+::Q770:: If x = 48, what is x + 23? {~72 ~70 ~74 =71} #difficulty: Hard #category: Aptitude
+
+::Q771:: What is 41 mod 48? {~42 =41 ~43 ~44} #difficulty: Hard #category: Operating Systems
+
+::Q772:: What is the square of 37? {~1406 =1369 ~1332 ~1370} #difficulty: Hard #category: Verbal
+
+::Q773:: Find the value of (29 + 33) x 2 {=124 ~126 ~122 ~128} #difficulty: Easy #category: Software Engineering
+
+::Q774:: What is 24% of 490? {~118 =117 ~115 ~124} #difficulty: Hard #category: DBMS
+
+::Q775:: Solve: 7 + 31 - 8 {~30 ~28 =29 ~31} #difficulty: Hard #category: Data Structures
+
+::Q776:: What is 38 + 23? {~65 ~60 =61 ~67} #difficulty: Medium #category: Logical Reasoning
+
+::Q777:: What is 19 x 18? {~348 ~339 =342 ~353} #difficulty: Hard #category: Technical
+
+::Q778:: If x = 4, what is x + 37? {~42 ~40 =41 ~44} #difficulty: Easy #category: Networking
+
+::Q779:: What is 24 mod 32? {~25 =24 ~26 ~27} #difficulty: Easy #category: Data Structures
+
+::Q780:: What is the square of 11? {~132 ~110 =121 ~122} #difficulty: Hard #category: Software Engineering
+
+::Q781:: Find the value of (40 + 9) x 2 {~100 ~96 ~102 =98} #difficulty: Easy #category: Data Structures
+
+::Q782:: What is 18% of 330? {=59 ~64 ~56 ~65} #difficulty: Medium #category: Data Structures
+
+::Q783:: Solve: 12 + 14 - 8 {=17 ~18 ~16 ~19} #difficulty: Medium #category: Verbal
+
+::Q784:: What is 23 + 17? {=40 ~44 ~39 ~50} #difficulty: Easy #category: Data Structures
+
+::Q785:: What is 16 x 1? {=16 ~18 ~11 ~34} #difficulty: Hard #category: Aptitude
+
+::Q786:: If x = 35, what is x + 19? {=54 ~55 ~53 ~57} #difficulty: Medium #category: General Knowledge
+
+::Q787:: What is 17 mod 48? {~18 ~19 =17 ~20} #difficulty: Hard #category: Operating Systems
+
+::Q788:: What is the square of 29? {~870 =841 ~812 ~842} #difficulty: Hard #category: Aptitude
+
+::Q789:: Find the value of (16 + 49) x 2 {~132 =130 ~128 ~134} #difficulty: Hard #category: Aptitude
+
+::Q790:: What is 23% of 460? {~106 =105 ~103 ~111} #difficulty: Easy #category: Networking
+
+::Q791:: Solve: 49 + 11 - 8 {=50 ~51 ~49 ~52} #difficulty: Hard #category: Operating Systems
+
+::Q792:: What is 11 + 35? {=46 ~49 ~43 ~52} #difficulty: Easy #category: Software Engineering
+
+::Q793:: What is 34 x 11? {~377 ~368 =374 ~385} #difficulty: Medium #category: Verbal
+
+::Q794:: If x = 37, what is x + 43? {=80 ~81 ~79 ~83} #difficulty: Hard #category: Operating Systems
+
+::Q795:: What is 24 mod 12? {=0 ~1 ~2 ~3} #difficulty: Hard #category: Software Engineering
+
+::Q796:: What is the square of 38? {=1444 ~1482 ~1406 ~1445} #difficulty: Medium #category: Networking
+
+::Q797:: Find the value of (36 + 50) x 2 {~174 ~170 =172 ~176} #difficulty: Easy #category: General Knowledge
+
+::Q798:: What is 3% of 270? {=8 ~10 ~7 ~16} #difficulty: Easy #category: Logical Reasoning
+
+::Q799:: Solve: 18 + 30 - 5 {~48 =47 ~46 ~49} #difficulty: Medium #category: Aptitude
+
+::Q800:: What is 32 + 35? {~68 ~65 ~75 =67} #difficulty: Easy #category: General Knowledge
+
+::Q801:: What is 4 x 22? {~92 =88 ~86 ~107} #difficulty: Medium #category: Networking
+
+::Q802:: If x = 10, what is x + 5? {~16 =15 ~14 ~18} #difficulty: Hard #category: Operating Systems
+
+::Q803:: What is 32 mod 47? {=32 ~33 ~34 ~35} #difficulty: Hard #category: Technical
+
+::Q804:: What is the square of 32? {~1056 =1024 ~992 ~1025} #difficulty: Hard #category: DBMS
+
+::Q805:: Find the value of (29 + 32) x 2 {~124 ~120 =122 ~126} #difficulty: Medium #category: Data Structures
+
+::Q806:: What is 7% of 270? {=18 ~19 ~16 ~27} #difficulty: Easy #category: Logical Reasoning
+
+::Q807:: Solve: 9 + 21 - 8 {=20 ~21 ~19 ~22} #difficulty: Hard #category: Data Structures
+
+::Q808:: What is 26 + 18? {=44 ~45 ~41 ~54} #difficulty: Easy #category: Operating Systems
+
+::Q809:: What is 50 x 30? {=1500 ~1507 ~1499 ~1511} #difficulty: Medium #category: Verbal
+
+::Q810:: If x = 24, what is x + 6? {~31 ~29 ~33 =30} #difficulty: Easy #category: Aptitude
+
+::Q811:: What is 44 mod 11? {~1 ~2 =0 ~3} #difficulty: Hard #category: Aptitude
+
+::Q812:: What is the square of 3? {=9 ~12 ~6 ~10} #difficulty: Medium #category: Logical Reasoning
+
+::Q813:: Find the value of (3 + 40) x 2 {=86 ~88 ~84 ~90} #difficulty: Hard #category: Software Engineering
+
+::Q814:: What is 37% of 340? {=125 ~128 ~124 ~133} #difficulty: Hard #category: DBMS
+
+::Q815:: Solve: 5 + 10 - 3 {=12 ~13 ~11 ~14} #difficulty: Medium #category: Aptitude
+
+::Q816:: What is 50 + 40? {~91 =90 ~89 ~100} #difficulty: Hard #category: Verbal
+
+::Q817:: What is 6 x 28? {~176 ~159 ~184 =168} #difficulty: Easy #category: Software Engineering
+
+::Q818:: If x = 29, what is x + 43? {=72 ~73 ~71 ~75} #difficulty: Medium #category: Networking
+
+::Q819:: What is 30 mod 37? {~31 ~32 ~33 =30} #difficulty: Easy #category: Logical Reasoning
+
+::Q820:: What is the square of 45? {~2070 ~1980 =2025 ~2026} #difficulty: Medium #category: Technical
+
+::Q821:: Find the value of (16 + 34) x 2 {=100 ~102 ~98 ~104} #difficulty: Easy #category: Logical Reasoning
+
+::Q822:: What is 50% of 190? {~96 =95 ~92 ~102} #difficulty: Easy #category: Operating Systems
+
+::Q823:: Solve: 23 + 46 - 1 {~69 ~67 ~70 =68} #difficulty: Hard #category: Operating Systems
+
+::Q824:: What is 6 + 36? {~46 ~40 =42 ~51} #difficulty: Medium #category: Logical Reasoning
+
+::Q825:: What is 6 x 48? {=288 ~290 ~282 ~300} #difficulty: Easy #category: Operating Systems
+
+::Q826:: If x = 47, what is x + 9? {~57 =56 ~55 ~59} #difficulty: Medium #category: Networking
+
+::Q827:: What is 33 mod 20? {=13 ~14 ~15 ~16} #difficulty: Easy #category: Technical
+
+::Q828:: What is the square of 29? {~870 =841 ~812 ~842} #difficulty: Easy #category: Networking
+
+::Q829:: Find the value of (27 + 12) x 2 {~80 =78 ~76 ~82} #difficulty: Medium #category: Aptitude
+
+::Q830:: What is 36% of 210? {~78 ~72 =75 ~83} #difficulty: Hard #category: DBMS
+
+::Q831:: Solve: 34 + 3 - 2 {~33 ~31 ~34 =32} #difficulty: Hard #category: Logical Reasoning
+
+::Q832:: What is 50 + 19? {~72 ~66 ~76 =69} #difficulty: Hard #category: Technical
+
+::Q833:: What is 16 x 6? {~103 ~87 ~112 =96} #difficulty: Medium #category: Operating Systems
+
+::Q834:: If x = 12, what is x + 33? {=45 ~46 ~44 ~48} #difficulty: Hard #category: Operating Systems
+
+::Q835:: What is 24 mod 12? {=0 ~1 ~2 ~3} #difficulty: Medium #category: Data Structures
+
+::Q836:: What is the square of 19? {~380 ~342 =361 ~362} #difficulty: Medium #category: Networking
+
+::Q837:: Find the value of (36 + 21) x 2 {~116 ~112 ~118 =114} #difficulty: Hard #category: General Knowledge
+
+::Q838:: What is 29% of 120? {=34 ~36 ~32 ~40} #difficulty: Medium #category: Software Engineering
+
+::Q839:: Solve: 2 + 25 - 5 {=24 ~25 ~23 ~26} #difficulty: Medium #category: General Knowledge
+
+::Q840:: What is 31 + 34? {=65 ~70 ~64 ~75} #difficulty: Medium #category: Verbal
+
+::Q841:: What is 47 x 6? {=282 ~283 ~281 ~302} #difficulty: Medium #category: Verbal
+
+::Q842:: If x = 15, what is x + 28? {~44 ~42 =43 ~46} #difficulty: Hard #category: Technical
+
+::Q843:: What is 5 mod 24? {~6 =5 ~7 ~8} #difficulty: Easy #category: DBMS
+
+::Q844:: What is the square of 42? {~1806 ~1722 =1764 ~1765} #difficulty: Hard #category: Technical
+
+::Q845:: Find the value of (15 + 5) x 2 {~42 ~38 =40 ~44} #difficulty: Hard #category: Logical Reasoning
+
+::Q846:: What is 23% of 200? {~48 =46 ~43 ~53} #difficulty: Easy #category: Aptitude
+
+::Q847:: Solve: 32 + 18 - 2 {~42 =41 ~40 ~43} #difficulty: Easy #category: Operating Systems
+
+::Q848:: What is 37 + 10? {~49 =47 ~46 ~57} #difficulty: Hard #category: Networking
+
+::Q849:: What is 4 x 6? {~28 ~19 =24 ~41} #difficulty: Medium #category: Verbal
+
+::Q850:: If x = 20, what is x + 44? {~65 ~63 =64 ~67} #difficulty: Medium #category: Technical
+
+::Q851:: What is 5 mod 46? {~6 ~7 ~8 =5} #difficulty: Medium #category: Networking
+
+::Q852:: What is the square of 34? {~1190 ~1122 ~1157 =1156} #difficulty: Easy #category: General Knowledge
+
+::Q853:: Find the value of (20 + 4) x 2 {~50 ~46 =48 ~52} #difficulty: Hard #category: DBMS
+
+::Q854:: What is 11% of 300? {~36 ~31 ~42 =33} #difficulty: Hard #category: DBMS
+
+::Q855:: Solve: 39 + 34 - 4 {=66 ~67 ~65 ~68} #difficulty: Easy #category: Data Structures
+
+::Q856:: What is 14 + 38? {=52 ~56 ~50 ~58} #difficulty: Easy #category: Technical
+
+::Q857:: What is 17 x 35? {~596 =595 ~585 ~615} #difficulty: Hard #category: Logical Reasoning
+
+::Q858:: If x = 50, what is x + 10? {~61 ~59 =60 ~63} #difficulty: Hard #category: Software Engineering
+
+::Q859:: What is 26 mod 46? {~27 ~28 ~29 =26} #difficulty: Hard #category: Software Engineering
+
+::Q860:: What is the square of 6? {~42 ~30 =36 ~37} #difficulty: Medium #category: Verbal
+
+::Q861:: Find the value of (26 + 46) x 2 {~146 =144 ~142 ~148} #difficulty: Easy #category: DBMS
+
+::Q862:: What is 49% of 380? {~191 =186 ~185 ~193} #difficulty: Easy #category: Aptitude
+
+::Q863:: Solve: 39 + 19 - 2 {~52 =51 ~50 ~53} #difficulty: Easy #category: Operating Systems
+
+::Q864:: What is 26 + 18? {~48 ~42 =44 ~51} #difficulty: Hard #category: Technical
+
+::Q865:: What is 33 x 41? {~1362 ~1344 ~1367 =1353} #difficulty: Medium #category: Verbal
+
+::Q866:: If x = 24, what is x + 17? {~42 ~40 =41 ~44} #difficulty: Hard #category: DBMS
+
+::Q867:: What is 9 mod 50? {~10 ~11 ~12 =9} #difficulty: Medium #category: Networking
+
+::Q868:: What is the square of 15? {~240 ~210 ~226 =225} #difficulty: Easy #category: Verbal
+
+::Q869:: Find the value of (1 + 33) x 2 {=68 ~70 ~66 ~72} #difficulty: Medium #category: Operating Systems
+
+::Q870:: What is 34% of 50? {~19 =17 ~15 ~25} #difficulty: Hard #category: DBMS
+
+::Q871:: Solve: 43 + 38 - 5 {~75 ~73 ~76 =74} #difficulty: Hard #category: Technical
+
+::Q872:: What is 7 + 18? {~27 =25 ~24 ~32} #difficulty: Medium #category: Aptitude
+
+::Q873:: What is 1 x 21? {~25 =21 ~20 ~32} #difficulty: Easy #category: Operating Systems
+
+::Q874:: If x = 32, what is x + 1? {~34 ~32 =33 ~36} #difficulty: Medium #category: Software Engineering
+
+::Q875:: What is 30 mod 12? {~7 =6 ~8 ~9} #difficulty: Easy #category: Data Structures
+
+::Q876:: What is the square of 50? {~2550 =2500 ~2450 ~2501} #difficulty: Easy #category: Aptitude
+
+::Q877:: Find the value of (24 + 19) x 2 {~88 ~84 =86 ~90} #difficulty: Hard #category: Aptitude
+
+::Q878:: What is 46% of 90? {=41 ~42 ~38 ~49} #difficulty: Easy #category: Technical
+
+::Q879:: Solve: 11 + 31 - 4 {~38 =37 ~36 ~39} #difficulty: Hard #category: Technical
+
+::Q880:: What is 37 + 23? {~62 =60 ~57 ~68} #difficulty: Medium #category: Logical Reasoning
+
+::Q881:: What is 19 x 47? {~894 ~885 ~909 =893} #difficulty: Hard #category: General Knowledge
+
+::Q882:: If x = 18, what is x + 31? {~50 ~48 ~52 =49} #difficulty: Medium #category: Aptitude
+
+::Q883:: What is 40 mod 46? {=40 ~41 ~42 ~43} #difficulty: Easy #category: Software Engineering
+
+::Q884:: What is the square of 48? {~2352 ~2256 ~2305 =2304} #difficulty: Hard #category: Technical
+
+::Q885:: Find the value of (2 + 35) x 2 {~76 ~72 =74 ~78} #difficulty: Hard #category: Verbal
+
+::Q886:: What is 22% of 90? {~21 ~16 ~28 =19} #difficulty: Hard #category: Verbal
+
+::Q887:: Solve: 37 + 31 - 9 {~64 ~62 =63 ~65} #difficulty: Hard #category: Logical Reasoning
+
+::Q888:: What is 30 + 19? {~53 ~47 ~59 =49} #difficulty: Easy #category: General Knowledge
+
+::Q889:: What is 49 x 11? {~543 =539 ~538 ~558} #difficulty: Hard #category: Aptitude
+
+::Q890:: If x = 33, what is x + 2? {~36 =35 ~34 ~38} #difficulty: Easy #category: DBMS
+
+::Q891:: What is 20 mod 19? {~2 ~3 ~4 =1} #difficulty: Easy #category: DBMS
+
+::Q892:: What is the square of 12? {=144 ~156 ~132 ~145} #difficulty: Easy #category: Aptitude
+
+::Q893:: Find the value of (10 + 15) x 2 {~52 =50 ~48 ~54} #difficulty: Medium #category: Data Structures
+
+::Q894:: What is 17% of 30? {~7 ~3 =5 ~12} #difficulty: Easy #category: Aptitude
+
+::Q895:: Solve: 38 + 49 - 2 {~82 ~80 =81 ~83} #difficulty: Medium #category: Data Structures
+
+::Q896:: What is 6 + 48? {=54 ~59 ~53 ~62} #difficulty: Easy #category: Verbal
+
+::Q897:: What is 10 x 50? {~504 =500 ~499 ~516} #difficulty: Hard #category: Aptitude
+
+::Q898:: If x = 37, what is x + 43? {~81 ~79 =80 ~83} #difficulty: Easy #category: General Knowledge
+
+::Q899:: What is 50 mod 47? {=3 ~4 ~5 ~6} #difficulty: Medium #category: Technical
+
+::Q900:: What is the square of 6? {~42 ~30 ~37 =36} #difficulty: Hard #category: DBMS
+
+::Q901:: Find the value of (6 + 19) x 2 {~52 ~48 =50 ~54} #difficulty: Easy #category: DBMS
+
+::Q902:: What is 27% of 130? {~36 ~34 =35 ~41} #difficulty: Easy #category: Verbal
+
+::Q903:: Solve: 42 + 36 - 3 {~77 =76 ~75 ~78} #difficulty: Medium #category: Aptitude
+
+::Q904:: What is 43 + 14? {=57 ~58 ~56 ~65} #difficulty: Medium #category: Operating Systems
+
+::Q905:: What is 20 x 16? {~327 ~310 ~337 =320} #difficulty: Medium #category: Software Engineering
+
+::Q906:: If x = 33, what is x + 12? {~46 ~44 =45 ~48} #difficulty: Hard #category: DBMS
+
+::Q907:: What is 23 mod 28? {=23 ~24 ~25 ~26} #difficulty: Hard #category: Logical Reasoning
+
+::Q908:: What is the square of 25? {~650 =625 ~600 ~626} #difficulty: Easy #category: Verbal
+
+::Q909:: Find the value of (6 + 1) x 2 {~16 ~12 =14 ~18} #difficulty: Easy #category: Aptitude
+
+::Q910:: What is 16% of 50? {~10 ~7 =8 ~15} #difficulty: Hard #category: Aptitude
+
+::Q911:: Solve: 30 + 19 - 4 {~45 =44 ~43 ~46} #difficulty: Medium #category: Software Engineering
+
+::Q912:: What is 42 + 28? {~71 ~67 ~79 =70} #difficulty: Hard #category: Logical Reasoning
+
+::Q913:: What is 16 x 3? {=48 ~57 ~43 ~66} #difficulty: Hard #category: General Knowledge
+
+::Q914:: If x = 49, what is x + 33? {~83 ~81 ~85 =82} #difficulty: Easy #category: Logical Reasoning
+
+::Q915:: What is 46 mod 4? {~3 =2 ~4 ~5} #difficulty: Easy #category: Operating Systems
+
+::Q916:: What is the square of 14? {~210 ~182 ~197 =196} #difficulty: Hard #category: Aptitude
+
+::Q917:: Find the value of (30 + 38) x 2 {~138 ~134 =136 ~140} #difficulty: Medium #category: Operating Systems
+
+::Q918:: What is 38% of 80? {=30 ~34 ~27 ~36} #difficulty: Easy #category: General Knowledge
+
+::Q919:: Solve: 22 + 20 - 4 {=41 ~42 ~40 ~43} #difficulty: Medium #category: DBMS
+
+::Q920:: What is 3 + 21? {~28 ~21 ~34 =24} #difficulty: Hard #category: Logical Reasoning
+
+::Q921:: What is 33 x 41? {~1362 ~1350 ~1367 =1353} #difficulty: Easy #category: Logical Reasoning
+
+::Q922:: If x = 2, what is x + 35? {~38 =37 ~36 ~40} #difficulty: Easy #category: Operating Systems
+
+::Q923:: What is 11 mod 25? {=11 ~12 ~13 ~14} #difficulty: Easy #category: Networking
+
+::Q924:: What is the square of 46? {~2162 ~2070 ~2117 =2116} #difficulty: Medium #category: Software Engineering
+
+::Q925:: Find the value of (29 + 10) x 2 {~80 ~76 =78 ~82} #difficulty: Medium #category: Technical
+
+::Q926:: What is 48% of 120? {~62 ~54 =57 ~66} #difficulty: Easy #category: General Knowledge
+
+::Q927:: Solve: 33 + 43 - 8 {~71 ~69 ~72 =70} #difficulty: Hard #category: Aptitude
+
+::Q928:: What is 43 + 44? {~92 ~86 ~96 =87} #difficulty: Hard #category: General Knowledge
+
+::Q929:: What is 6 x 20? {~122 ~115 ~140 =120} #difficulty: Hard #category: Verbal
+
+::Q930:: If x = 48, what is x + 27? {~76 ~74 =75 ~78} #difficulty: Easy #category: Operating Systems
+
+::Q931:: What is 13 mod 13? {~1 =0 ~2 ~3} #difficulty: Easy #category: DBMS
+
+::Q932:: What is the square of 48? {=2304 ~2352 ~2256 ~2305} #difficulty: Medium #category: Logical Reasoning
+
+::Q933:: Find the value of (16 + 37) x 2 {=106 ~108 ~104 ~110} #difficulty: Hard #category: Networking
+
+::Q934:: What is 22% of 190? {~45 ~38 =41 ~50} #difficulty: Medium #category: Logical Reasoning
+
+::Q935:: Solve: 33 + 20 - 5 {~44 ~42 =43 ~45} #difficulty: Hard #category: DBMS
+
+::Q936:: What is 30 + 14? {=44 ~45 ~43 ~54} #difficulty: Easy #category: Verbal
+
+::Q937:: What is 12 x 2? {~29 ~15 =24 ~40} #difficulty: Easy #category: Verbal
+
+::Q938:: If x = 26, what is x + 45? {=71 ~72 ~70 ~74} #difficulty: Hard #category: Operating Systems
+
+::Q939:: What is 32 mod 4? {=0 ~1 ~2 ~3} #difficulty: Hard #category: Verbal
+
+::Q940:: What is the square of 30? {~930 ~870 ~901 =900} #difficulty: Medium #category: Networking
+
+::Q941:: Find the value of (41 + 33) x 2 {~150 ~146 ~152 =148} #difficulty: Easy #category: Verbal
+
+::Q942:: What is 17% of 140? {=23 ~28 ~20 ~29} #difficulty: Hard #category: Verbal
+
+::Q943:: Solve: 23 + 32 - 5 {=50 ~51 ~49 ~52} #difficulty: Easy #category: Aptitude
+
+::Q944:: What is 36 + 13? {~50 =49 ~48 ~58} #difficulty: Medium #category: Verbal
+
+::Q945:: What is 1 x 11? {~21 ~8 =11 ~23} #difficulty: Hard #category: Logical Reasoning
+
+::Q946:: If x = 31, what is x + 7? {=38 ~39 ~37 ~41} #difficulty: Hard #category: Logical Reasoning
+
+::Q947:: What is 2 mod 21? {~3 ~4 =2 ~5} #difficulty: Medium #category: General Knowledge
+
+::Q948:: What is the square of 50? {=2500 ~2550 ~2450 ~2501} #difficulty: Hard #category: Operating Systems
+
+::Q949:: Find the value of (38 + 20) x 2 {~118 ~114 =116 ~120} #difficulty: Easy #category: Verbal
+
+::Q950:: What is 28% of 300? {~88 ~81 ~93 =84} #difficulty: Medium #category: General Knowledge
+
+::Q951:: Solve: 4 + 40 - 7 {~39 ~37 ~40 =38} #difficulty: Medium #category: Data Structures
+
+::Q952:: What is 14 + 20? {~36 =34 ~33 ~44} #difficulty: Hard #category: Logical Reasoning
+
+::Q953:: What is 33 x 46? {~1524 =1518 ~1515 ~1538} #difficulty: Easy #category: Technical
+
+::Q954:: If x = 21, what is x + 2? {=23 ~24 ~22 ~26} #difficulty: Easy #category: Logical Reasoning
+
+::Q955:: What is 27 mod 17? {~11 =10 ~12 ~13} #difficulty: Hard #category: Logical Reasoning
+
+::Q956:: What is the square of 29? {=841 ~870 ~812 ~842} #difficulty: Hard #category: Logical Reasoning
+
+::Q957:: Find the value of (47 + 50) x 2 {~196 ~192 =194 ~198} #difficulty: Hard #category: Verbal
+
+::Q958:: What is 27% of 440? {~123 =118 ~116 ~124} #difficulty: Hard #category: DBMS
+
+::Q959:: Solve: 19 + 35 - 10 {~52 ~50 =51 ~53} #difficulty: Hard #category: General Knowledge
+
+::Q960:: What is 12 + 6? {~22 =18 ~16 ~24} #difficulty: Hard #category: Aptitude
+
+::Q961:: What is 18 x 42? {~766 ~747 =756 ~776} #difficulty: Medium #category: Software Engineering
+
+::Q962:: If x = 2, what is x + 14? {~17 =16 ~15 ~19} #difficulty: Medium #category: General Knowledge
+
+::Q963:: What is 47 mod 38? {~10 ~11 =9 ~12} #difficulty: Hard #category: General Knowledge
+
+::Q964:: What is the square of 31? {~992 ~930 ~962 =961} #difficulty: Hard #category: Software Engineering
+
+::Q965:: Find the value of (28 + 26) x 2 {~110 =108 ~106 ~112} #difficulty: Medium #category: Networking
+
+::Q966:: What is 4% of 460? {~22 ~16 ~25 =18} #difficulty: Medium #category: Logical Reasoning
+
+::Q967:: Solve: 31 + 37 - 2 {~66 ~64 =65 ~67} #difficulty: Easy #category: Aptitude
+
+::Q968:: What is 18 + 8? {=26 ~28 ~23 ~33} #difficulty: Hard #category: Software Engineering
+
+::Q969:: What is 25 x 15? {~384 =375 ~370 ~388} #difficulty: Medium #category: Aptitude
+
+::Q970:: If x = 4, what is x + 20? {~25 ~23 ~27 =24} #difficulty: Medium #category: Data Structures
+
+::Q971:: What is 4 mod 21? {~5 =4 ~6 ~7} #difficulty: Hard #category: Logical Reasoning
+
+::Q972:: What is the square of 7? {=49 ~56 ~42 ~50} #difficulty: Hard #category: Logical Reasoning
+
+::Q973:: Find the value of (40 + 37) x 2 {~156 ~152 ~158 =154} #difficulty: Hard #category: Verbal
+
+::Q974:: What is 19% of 500? {~97 ~94 ~104 =95} #difficulty: Hard #category: Networking
+
+::Q975:: Solve: 45 + 2 - 5 {~40 ~38 ~41 =39} #difficulty: Easy #category: Operating Systems
+
+::Q976:: What is 23 + 43? {~68 =66 ~63 ~75} #difficulty: Hard #category: Networking
+
+::Q977:: What is 17 x 26? {~450 ~440 =442 ~454} #difficulty: Easy #category: Verbal
+
+::Q978:: If x = 29, what is x + 46? {=75 ~76 ~74 ~78} #difficulty: Medium #category: DBMS
+
+::Q979:: What is 32 mod 12? {~9 =8 ~10 ~11} #difficulty: Hard #category: Operating Systems
+
+::Q980:: What is the square of 4? {~20 =16 ~12 ~17} #difficulty: Easy #category: Verbal
+
+::Q981:: Find the value of (25 + 22) x 2 {=94 ~96 ~92 ~98} #difficulty: Medium #category: Data Structures
+
+::Q982:: What is 30% of 100? {~31 ~27 =30 ~36} #difficulty: Medium #category: General Knowledge
+
+::Q983:: Solve: 27 + 21 - 5 {~40 ~38 =39 ~41} #difficulty: Hard #category: Operating Systems
+
+::Q984:: What is 38 + 25? {~66 ~61 ~71 =63} #difficulty: Medium #category: Aptitude
+
+::Q985:: What is 29 x 7? {=203 ~213 ~195 ~223} #difficulty: Easy #category: Software Engineering
+
+::Q986:: If x = 13, what is x + 9? {=22 ~23 ~21 ~25} #difficulty: Medium #category: Data Structures
+
+::Q987:: What is 25 mod 8? {~2 ~3 =1 ~4} #difficulty: Hard #category: DBMS
+
+::Q988:: What is the square of 27? {~756 ~702 ~730 =729} #difficulty: Easy #category: General Knowledge
+
+::Q989:: Find the value of (8 + 19) x 2 {~56 ~52 =54 ~58} #difficulty: Hard #category: Operating Systems
+
+::Q990:: What is 45% of 370? {=166 ~167 ~163 ~172} #difficulty: Hard #category: DBMS
+
+::Q991:: Solve: 27 + 1 - 2 {=27 ~28 ~26 ~29} #difficulty: Hard #category: Data Structures
+
+::Q992:: What is 16 + 35? {=51 ~55 ~48 ~60} #difficulty: Medium #category: Verbal
+
+::Q993:: What is 37 x 19? {=703 ~712 ~697 ~723} #difficulty: Easy #category: DBMS
+
+::Q994:: If x = 40, what is x + 7? {=47 ~48 ~46 ~50} #difficulty: Easy #category: Software Engineering
+
+::Q995:: What is 42 mod 38? {~5 =4 ~6 ~7} #difficulty: Medium #category: Networking
+
+::Q996:: What is the square of 27? {~756 ~702 ~730 =729} #difficulty: Medium #category: Verbal
+
+::Q997:: Find the value of (32 + 41) x 2 {~148 =146 ~144 ~150} #difficulty: Hard #category: DBMS
+
+::Q998:: What is 48% of 90? {~47 ~42 ~50 =43} #difficulty: Easy #category: General Knowledge
+
+::Q999:: Solve: 49 + 36 - 9 {~81 ~79 ~82 =80} #difficulty: Easy #category: Verbal
+
+::Q1000:: What is 15 + 23? {=38 ~39 ~35 ~48} #difficulty: Medium #category: General Knowledge
+

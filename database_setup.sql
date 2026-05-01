@@ -17,17 +17,17 @@ SET time_zone = "+00:00";
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
 
---
--- Database: `engine_db`
+Create database engine_db;
+USE engine_db;
 --
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `examportal_engine_user`
+-- Table structure for table `ExamPortal_engine_user`
 --
 
-CREATE TABLE `examportal_engine_user` (
+CREATE TABLE `ExamPortal_engine_user` (
   `id` int(11) NOT NULL,
   `username` varchar(50) NOT NULL,
   `email` varchar(100) DEFAULT NULL,
@@ -38,10 +38,10 @@ CREATE TABLE `examportal_engine_user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `examportal_engine_user`
+-- Dumping data for table `ExamPortal_engine_user`
 --
 
-INSERT INTO `examportal_engine_user` (`id`, `username`, `email`, `password`, `role`, `batch`, `year`) VALUES
+INSERT INTO `ExamPortal_engine_user` (`id`, `username`, `email`, `password`, `role`, `batch`, `year`) VALUES
 (1, 'admin', NULL, 'admin123', 'admin', 'A', 2025),
 (2, 'trainer', NULL, 'trainer123', 'trainer', 'A', 2025),
 (3, 'user', 'user@sa.com', 'user123', 'user', 'A', 2029);
@@ -49,10 +49,10 @@ INSERT INTO `examportal_engine_user` (`id`, `username`, `email`, `password`, `ro
 -- --------------------------------------------------------
 
 --
--- Table structure for table `examportal_exams`
+-- Table structure for table `ExamPortal_exams`
 --
 
-CREATE TABLE `examportal_exams` (
+CREATE TABLE `ExamPortal_exams` (
   `id` int(11) NOT NULL,
   `title` varchar(255) NOT NULL,
   `access_code` varchar(50) DEFAULT NULL,
@@ -63,19 +63,19 @@ CREATE TABLE `examportal_exams` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `examportal_exams`
+-- Dumping data for table `ExamPortal_exams`
 --
 
-INSERT INTO `examportal_exams` (`id`, `title`, `access_code`, `duration_minutes`, `created_by`, `created_at`, `is_active`) VALUES
+INSERT INTO `ExamPortal_exams` (`id`, `title`, `access_code`, `duration_minutes`, `created_by`, `created_at`, `is_active`) VALUES
 (9, 'Mirror Images', NULL, 20, 2, '2026-04-07 22:23:55', 1);
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `examportal_exam_questions`
+-- Table structure for table `ExamPortal_exam_questions`
 --
 
-CREATE TABLE `examportal_exam_questions` (
+CREATE TABLE `ExamPortal_exam_questions` (
   `id` int(11) NOT NULL,
   `question_text` text DEFAULT NULL,
   `option_a` varchar(255) DEFAULT NULL,
@@ -92,10 +92,10 @@ CREATE TABLE `examportal_exam_questions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `examportal_exam_questions`
+-- Dumping data for table `ExamPortal_exam_questions`
 --
 
-INSERT INTO `examportal_exam_questions` (`id`, `question_text`, `option_a`, `option_b`, `option_c`, `option_d`, `correct_answer`, `category`, `indexed_hash`, `image_path`, `exam_id`, `sort_order`, `difficulty_level`) VALUES
+INSERT INTO `ExamPortal_exam_questions` (`id`, `question_text`, `option_a`, `option_b`, `option_c`, `option_d`, `correct_answer`, `category`, `indexed_hash`, `image_path`, `exam_id`, `sort_order`, `difficulty_level`) VALUES
 (1, 'A sum of money at simple interest amounts to Rs. 815 in 3 years and to Rs. 854 in 4 years. The sum is:', '650', '690', '698', '700', 'c', 'aptitude', '56070627ff57f89d73571628d00b9e3b60d94358', NULL, NULL, 0, 'Medium'),
 (2, 'If 20% of a = b, then b% of 20 is the same as:', '4% of a', '5% of a', '20% of a', 'None of these', 'a', 'aptitude', '65ab88844936b55e181dadaef0634ca2539345af', NULL, NULL, 0, 'Medium'),
 (3, 'A train running at the speed of 60 km/hr crosses a pole in 9 seconds. What is the length of the train?', '120 metres', '180 metres', '324 metres', '150 metres', 'd', 'aptitude', 'cbad9526293d14abae9eac22240d1bc68919ca4f', NULL, NULL, 0, 'Medium'),
@@ -119,10 +119,10 @@ INSERT INTO `examportal_exam_questions` (`id`, `question_text`, `option_a`, `opt
 -- --------------------------------------------------------
 
 --
--- Table structure for table `examportal_exam_results`
+-- Table structure for table `ExamPortal_exam_results`
 --
 
-CREATE TABLE `examportal_exam_results` (
+CREATE TABLE `ExamPortal_exam_results` (
   `id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `exam_id` int(11) DEFAULT 0,
@@ -132,23 +132,24 @@ CREATE TABLE `examportal_exam_results` (
   `score` int(11) NOT NULL,
   `total_questions` int(11) NOT NULL,
   `time_taken` int(11) DEFAULT 0,
-  `exam_date` datetime DEFAULT current_timestamp()
+  `exam_date` timestamp NOT NULL DEFAULT current_timestamp(),
+  `integrity_report` longtext DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `examportal_exam_results`
+-- Dumping data for table `ExamPortal_exam_results`
 --
 
-INSERT INTO `examportal_exam_results` (`id`, `user_id`, `exam_id`, `schedule_id`, `exam_name`, `category`, `score`, `total_questions`, `time_taken`, `exam_date`) VALUES
+INSERT INTO `ExamPortal_exam_results` (`id`, `user_id`, `exam_id`, `schedule_id`, `exam_name`, `category`, `score`, `total_questions`, `time_taken`, `exam_date`) VALUES
 (1, 3, 5, 2, 'Mirror Images', 'dynamic_5', 5, 5, 19, '2026-04-07 21:31:46');
 
 -- --------------------------------------------------------
 
 --
--- Table structure for table `examportal_exam_schedules`
+-- Table structure for table `ExamPortal_exam_schedules`
 --
 
-CREATE TABLE `examportal_exam_schedules` (
+CREATE TABLE `ExamPortal_exam_schedules` (
   `id` int(11) NOT NULL,
   `exam_id` int(11) NOT NULL,
   `batch_name` varchar(50) NOT NULL,
@@ -159,10 +160,10 @@ CREATE TABLE `examportal_exam_schedules` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- Dumping data for table `examportal_exam_schedules`
+-- Dumping data for table `ExamPortal_exam_schedules`
 --
 
-INSERT INTO `examportal_exam_schedules` (`id`, `exam_id`, `batch_name`, `grad_year`, `start_time`, `end_time`, `is_active`) VALUES
+INSERT INTO `ExamPortal_exam_schedules` (`id`, `exam_id`, `batch_name`, `grad_year`, `start_time`, `end_time`, `is_active`) VALUES
 (6, 9, 'A', 2029, '2026-04-07 22:25:00', '2026-04-07 22:30:00', 1);
 
 --
@@ -170,31 +171,31 @@ INSERT INTO `examportal_exam_schedules` (`id`, `exam_id`, `batch_name`, `grad_ye
 --
 
 --
--- Indexes for table `examportal_engine_user`
+-- Indexes for table `ExamPortal_engine_user`
 --
-ALTER TABLE `examportal_engine_user`
+ALTER TABLE `ExamPortal_engine_user`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `username` (`username`);
 
 --
--- Indexes for table `examportal_exams`
+-- Indexes for table `ExamPortal_exams`
 --
-ALTER TABLE `examportal_exams`
+ALTER TABLE `ExamPortal_exams`
   ADD PRIMARY KEY (`id`);
 
 --
--- Indexes for table `examportal_exam_questions`
+-- Indexes for table `ExamPortal_exam_questions`
 --
-ALTER TABLE `examportal_exam_questions`
+ALTER TABLE `ExamPortal_exam_questions`
   ADD PRIMARY KEY (`id`),
   ADD KEY `category` (`category`),
   ADD KEY `exam_id` (`exam_id`),
   ADD KEY `indexed_hash` (`indexed_hash`);
 
 --
--- Indexes for table `examportal_exam_results`
+-- Indexes for table `ExamPortal_exam_results`
 --
-ALTER TABLE `examportal_exam_results`
+ALTER TABLE `ExamPortal_exam_results`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `uniq_user_exam_schedule` (`user_id`,`exam_id`,`schedule_id`),
   ADD KEY `user_id` (`user_id`),
@@ -203,9 +204,9 @@ ALTER TABLE `examportal_exam_results`
   ADD KEY `category` (`category`);
 
 --
--- Indexes for table `examportal_exam_schedules`
+-- Indexes for table `ExamPortal_exam_schedules`
 --
-ALTER TABLE `examportal_exam_schedules`
+ALTER TABLE `ExamPortal_exam_schedules`
   ADD PRIMARY KEY (`id`),
   ADD KEY `exam_id` (`exam_id`);
 
@@ -214,33 +215,33 @@ ALTER TABLE `examportal_exam_schedules`
 --
 
 --
--- AUTO_INCREMENT for table `examportal_engine_user`
+-- AUTO_INCREMENT for table `ExamPortal_engine_user`
 --
-ALTER TABLE `examportal_engine_user`
+ALTER TABLE `ExamPortal_engine_user`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=47;
 
 --
--- AUTO_INCREMENT for table `examportal_exams`
+-- AUTO_INCREMENT for table `ExamPortal_exams`
 --
-ALTER TABLE `examportal_exams`
+ALTER TABLE `ExamPortal_exams`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
--- AUTO_INCREMENT for table `examportal_exam_questions`
+-- AUTO_INCREMENT for table `ExamPortal_exam_questions`
 --
-ALTER TABLE `examportal_exam_questions`
+ALTER TABLE `ExamPortal_exam_questions`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=45;
 
 --
--- AUTO_INCREMENT for table `examportal_exam_results`
+-- AUTO_INCREMENT for table `ExamPortal_exam_results`
 --
-ALTER TABLE `examportal_exam_results`
+ALTER TABLE `ExamPortal_exam_results`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT for table `examportal_exam_schedules`
+-- AUTO_INCREMENT for table `ExamPortal_exam_schedules`
 --
-ALTER TABLE `examportal_exam_schedules`
+ALTER TABLE `ExamPortal_exam_schedules`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 COMMIT;
 

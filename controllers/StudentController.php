@@ -22,7 +22,12 @@ class StudentController
     {
         $offset = ($page - 1) * $limit;
 
-        $sql = "SELECT id, username, email, batch, year FROM ExamPortal_engine_user WHERE role = 'user'";
+        $sql = "SELECT u.id, u.username, u.email, u.batch, u.year, 
+                       COUNT(r.id) as exams_taken, 
+                       AVG((r.score / NULLIF(r.total_questions, 0)) * 100) as avg_score 
+                FROM ExamPortal_engine_user u 
+                LEFT JOIN ExamPortal_exam_results r ON u.id = r.user_id 
+                WHERE u.role = 'user'";
         $countSql = "SELECT COUNT(id) as total FROM ExamPortal_engine_user WHERE role = 'user'";
 
         $types = "";
@@ -30,25 +35,25 @@ class StudentController
         $whereSql = "";
 
         if (!empty($filters['batch'])) {
-            $whereSql .= " AND batch = ?";
+            $whereSql .= " AND u.batch = ?";
             $types .= "s";
             $params[] = $filters['batch'];
         }
 
         if (!empty($filters['year'])) {
-            $whereSql .= " AND year = ?";
+            $whereSql .= " AND u.year = ?";
             $types .= "i";
             $params[] = intval($filters['year']);
         }
 
         if (!empty($filters['search'])) {
-            $whereSql .= " AND (username LIKE ? OR email LIKE ?)";
+            $whereSql .= " AND (u.username LIKE ? OR u.email LIKE ?)";
             $types .= "ss";
             $params[] = "%" . $filters['search'] . "%";
             $params[] = "%" . $filters['search'] . "%";
         }
 
-        $sql .= $whereSql . " ORDER BY id DESC LIMIT ? OFFSET ?";
+        $sql .= $whereSql . " GROUP BY u.id ORDER BY avg_score DESC, u.username ASC LIMIT ? OFFSET ?";
 
         // Execute Count
         $stmtCount = $this->conn->prepare($countSql . $whereSql);

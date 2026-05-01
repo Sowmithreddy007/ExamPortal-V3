@@ -1,9 +1,11 @@
 <?php
-// Database configuration
-$servername = "localhost";
-$db_username = "root";
-$db_password = "";
-$dbname = "engine_db";
+// Database configuration — uses environment variables when available.
+// Set these in your GoDaddy cPanel → PHP Settings, or in a .env file.
+// Fallbacks are for local development only.
+$servername = getenv('DB_HOST') ?: "localhost";
+$db_username = getenv('DB_USER') ?: "root";
+$db_password = getenv('DB_PASS') ?: "Sowmith@DB07";
+$dbname = getenv('DB_NAME') ?: "engine_db";
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -79,7 +81,41 @@ function ensureResultsScheduleSchema($conn)
     if (!$hasScheduleUnique) {
         $conn->query("ALTER TABLE ExamPortal_exam_results ADD UNIQUE KEY uniq_user_exam_schedule (user_id, exam_id, schedule_id)");
     }
+
+    // Integrity Proctoring Schema
+    $integrityCheck = $conn->query("SHOW COLUMNS FROM ExamPortal_exam_results LIKE 'integrity_report'");
+    if ($integrityCheck && $integrityCheck->num_rows === 0) {
+        $conn->query("ALTER TABLE ExamPortal_exam_results ADD COLUMN integrity_report LONGTEXT NULL AFTER exam_date");
+    }
+
+    // Advanced Backend Analytics Schema
+    $colsToAdd = [
+        'responses_json' => 'LONGTEXT NULL',
+        'time_analysis_json' => 'LONGTEXT NULL',
+        'trainer_feedback' => 'TEXT NULL'
+    ];
+    foreach ($colsToAdd as $col => $def) {
+        $check = $conn->query("SHOW COLUMNS FROM ExamPortal_exam_results LIKE '$col'");
+        if ($check && $check->num_rows === 0) {
+            $conn->query("ALTER TABLE ExamPortal_exam_results ADD COLUMN $col $def");
+        }
+    }
+
+    // User Stats & Gamification Table
+    $conn->query("CREATE TABLE IF NOT EXISTS ExamPortal_user_stats (
+        user_id INT PRIMARY KEY,
+        current_streak INT DEFAULT 0,
+        longest_streak INT DEFAULT 0,
+        last_exam_date DATE DEFAULT NULL,
+        badges_json TEXT DEFAULT NULL
+    )");
 }
 
 ensureResultsScheduleSchema($conn);
+
+// Question Bank: FULLTEXT index for fast search on 2000+ questions
+$ftCheck = $conn->query("SHOW INDEX FROM ExamPortal_exam_questions WHERE Index_type = 'FULLTEXT'");
+if ($ftCheck && $ftCheck->num_rows === 0) {
+    $conn->query("ALTER TABLE ExamPortal_exam_questions ADD FULLTEXT INDEX ft_question_text (question_text)");
+}
 ?>

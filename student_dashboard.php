@@ -14,6 +14,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
     <title>Dashboard - ENGINE</title>
     <link rel="stylesheet" href="styles/style.css">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         .grid-actions {
             display: grid;
@@ -48,6 +49,34 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
 
         .action-card p {
             color: var(--text-secondary);
+        }
+
+        .summary-card {
+            border-left: 4px solid var(--accent);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.2;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .stat-meta {
+            font-size: 0.75rem;
+            margin-top: 4px;
         }
     </style>
 </head>
@@ -118,6 +147,19 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
             $year = $u_row['year'] ?? date('Y');
         }
         $u_stmt->close();
+    }
+
+    // Fetch User Stats (Badges)
+    $badges = [];
+    $stats_stmt = $conn->prepare("SELECT badges_json FROM ExamPortal_user_stats WHERE user_id = ?");
+    if ($stats_stmt) {
+        $stats_stmt->bind_param("i", $u_id);
+        $stats_stmt->execute();
+        $stats_res = $stats_stmt->get_result();
+        if ($stats_row = $stats_res->fetch_assoc()) {
+            $badges = json_decode($stats_row['badges_json'] ?? '[]', true);
+        }
+        $stats_stmt->close();
     }
 
     $rankingService = new RankingService();
@@ -219,6 +261,85 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
                 <span> Your previous submission is being processed.</span>
             </div>
         <?php endif; ?>
+
+        <div class="summary-grid fade-in" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 30px;">
+            <div class="card summary-card">
+                <span class="stat-label">Global Rank</span>
+                <span id="stat-rank" class="stat-value">--</span>
+                <span id="stat-percentile" class="stat-meta" style="color: var(--success);">Top --%</span>
+            </div>
+            <div class="card summary-card" style="border-left-color: var(--success);">
+                <span class="stat-label">Average Score</span>
+                <span id="stat-avg" class="stat-value">--</span>
+                <span id="stat-exams" class="stat-meta" style="color: var(--text-secondary);">From -- exams</span>
+            </div>
+            <div class="card summary-card" style="border-left-color: #f59e0b;">
+                <span class="stat-label">Overall Accuracy</span>
+                <span id="stat-accuracy" class="stat-value">--</span>
+                <span class="stat-meta" style="color: var(--text-secondary);">Correct/Total Ratio</span>
+            </div>
+            <div class="card summary-card" style="border-left-color: #8b5cf6;">
+                <span class="stat-label">Commitment</span>
+                <span id="stat-time" class="stat-value">--</span>
+                <span class="stat-meta" style="color: var(--text-secondary);">Total time spent</span>
+            </div>
+        </div>
+
+        <div class="fade-in" style="margin-top: 25px;">
+            <div class="card" style="padding: 20px; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow-sm);">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="width: 60px; height: 60px; background: #f0f7ff; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                        <i class="ph-bold ph-medal" style="color: #3b82f6; filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.3));"></i>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--text-primary); margin: 0; font-size: 1.1rem;">Your Achievements</h4>
+                        <div style="display: flex; gap: 8px; margin-top: 8px;">
+                            <?php if (empty($badges)): ?>
+                                <p style="color: var(--text-secondary); margin: 0; font-size: 0.85rem;">Take more exams to unlock exclusive badges!</p>
+                            <?php else: ?>
+                                <?php foreach ($badges as $badge_key): ?>
+                                    <?php 
+                                        $badge_meta = [
+                                            'consistent_learner' => ['icon' => 'ph-fill ph-calendar-check', 'color' => '#3b82f6', 'label' => 'Consistent Learner', 'desc' => 'Daily Activity'],
+                                            'high_flyer' => ['icon' => 'ph-fill ph-rocket-launch', 'color' => '#8b5cf6', 'label' => 'High Flyer', 'desc' => '5 Exams > 90%']
+                                        ];
+                                        $m = $badge_meta[$badge_key] ?? ['icon' => 'ph-bold ph-seal-check', 'color' => '#94a3b8', 'label' => 'Achievement', 'desc' => 'Unlocked'];
+                                    ?>
+                                    <div title="<?php echo $m['label']; ?>: <?php echo $m['desc']; ?>" style="display: flex; align-items: center; gap: 6px; background: white; padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 2px 4px rgba(0,0,0,0.02);">
+                                        <i class="<?php echo $m['icon']; ?>" style="color: <?php echo $m['color']; ?>; font-size: 1rem;"></i>
+                                        <span style="font-size: 0.75rem; font-weight: 700; color: var(--text-primary);"><?php echo $m['label']; ?></span>
+                                    </div>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="insights-panel" class="card fade-in" style="margin-top: 20px; padding: 20px; display: none; border: 1px solid rgba(37, 99, 235, 0.1);">
+            <h4 style="color: var(--text-primary); margin-bottom: 10px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph-duotone ph-sparkle" style="color: var(--accent); font-size: 1.4rem;"></i>
+                Personalized Learning Insights
+            </h4>
+            <div id="insights-text" style="font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary);"></div>
+        </div>
+
+        <div style="margin-top: 40px;" class="fade-in">
+            <h3 style="margin-bottom: 20px; color: var(--text-primary);">📈 Performance Analytics</h3>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
+                <div class="card" style="padding: 20px; box-shadow: var(--shadow-md); display:flex; flex-direction:column; align-items:center;">
+                    <h4 style="margin-bottom: 5px; color: var(--text-secondary); align-self: flex-start;">Subject Mastery</h4>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:15px; align-self: flex-start;">Compare your performance against batch average</p>
+                    <div style="position: relative; height:300px; width:100%;"><canvas id="subjectChart"></canvas></div>
+                </div>
+                <div class="card" style="padding: 20px; box-shadow: var(--shadow-md); display:flex; flex-direction:column; align-items:center;">
+                    <h4 style="margin-bottom: 5px; color: var(--text-secondary); align-self: flex-start;">Recent Performance</h4>
+                    <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:15px; align-self: flex-start;">Trends from your last 10 exam attempts</p>
+                    <div style="position: relative; height:300px; width:100%;"><canvas id="monthlyChart"></canvas></div>
+                </div>
+            </div>
+        </div>
 
         <div style="margin-top: 40px;" class="fade-in">
             <h3 style="margin-bottom: 20px; color: var(--text-primary);">🏆 Top Performers By Category</h3>
@@ -421,6 +542,142 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
         checkActiveExams();
         // Check every minute
         setInterval(checkActiveExams, 60000);
+
+        // Chart Render Logic
+        async function loadAnalytics() {
+            try {
+                const response = await fetch('api/get_analytics.php');
+                if (!response.ok) return;
+                const data = await response.json();
+                
+                const accentColor = '#2563eb';
+                const accentLight = 'rgba(37, 99, 235, 0.2)';
+                const successColor = '#10b981';
+                const successLight = 'rgba(16, 185, 129, 0.1)';
+                const batchColor = 'rgba(148, 163, 184, 0.5)';
+                
+                // Update Summary Cards
+                if(data.summary) {
+                    document.getElementById('stat-rank').innerText = `#${data.summary.globalRank || '--'}`;
+                    document.getElementById('stat-percentile').innerText = `Top ${data.summary.percentile || 0}%`;
+                    document.getElementById('stat-avg').innerText = `${data.summary.avgScore || 0}%`;
+                    document.getElementById('stat-exams').innerText = `From ${data.summary.examsTaken || 0} exams`;
+                    document.getElementById('stat-accuracy').innerText = `${data.summary.accuracy || 0}%`;
+                    
+                    // Format time
+                    const totalSec = data.summary.totalTime || 0;
+                    const hours = Math.floor(totalSec / 3600);
+                    const mins = Math.floor((totalSec % 3600) / 60);
+                    document.getElementById('stat-time').innerText = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+                }
+
+                const subjContainer = document.getElementById('subjectChart');
+                if(subjContainer && data.subjectGrowth && data.subjectGrowth.labels.length > 0) {
+                    new Chart(subjContainer, {
+                        type: 'radar',
+                        data: {
+                            labels: data.subjectGrowth.labels,
+                            datasets: [
+                                {
+                                    label: 'Your Average',
+                                    data: data.subjectGrowth.scores,
+                                    backgroundColor: accentLight,
+                                    borderColor: accentColor,
+                                    pointBackgroundColor: accentColor,
+                                    pointBorderColor: '#fff',
+                                    fill: true,
+                                },
+                                {
+                                    label: 'Batch Average',
+                                    data: data.subjectGrowth.batchAvg,
+                                    backgroundColor: 'rgba(148, 163, 184, 0.1)',
+                                    borderColor: '#94a3b8',
+                                    borderDash: [5, 5],
+                                    pointBackgroundColor: '#94a3b8',
+                                    fill: true,
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { r: { min: 0, max: 100 } },
+                            plugins: { legend: { position: 'bottom' } }
+                        }
+                    });
+                } else if(subjContainer) {
+                    subjContainer.parentElement.innerHTML = '<div style="padding:40px; color:#94a3b8; text-align:center;">Take some exams to see your subject mastery.</div>';
+                }
+
+                const monContainer = document.getElementById('monthlyChart');
+                // Use recentTrend if available, fallback to monthlyGrowth
+                const trendData = (data.recentTrend && data.recentTrend.labels.length > 0) ? data.recentTrend : data.monthlyGrowth;
+                
+                if(monContainer && trendData.labels.length > 0) {
+                    new Chart(monContainer, {
+                        type: 'line',
+                        data: {
+                            labels: trendData.labels,
+                            datasets: [{
+                                label: 'Score %',
+                                data: trendData.scores,
+                                borderColor: successColor,
+                                backgroundColor: successLight,
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 4,
+                                pointBackgroundColor: successColor
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { 
+                                y: { min: 0, max: 100 },
+                                x: { ticks: { maxRotation: 45, minRotation: 45 } }
+                            },
+                            plugins: { legend: { display: false } }
+                        }
+                    });
+                } else if(monContainer) {
+                    monContainer.parentElement.innerHTML = '<div style="padding:40px; color:#94a3b8; text-align:center;">Take some exams to see your performance trend.</div>';
+                }
+
+                // Generate Insights
+                if (data.subjectGrowth && data.subjectGrowth.labels.length > 0) {
+                    const sorted = data.subjectGrowth.labels.map((label, i) => ({
+                        label,
+                        score: data.subjectGrowth.scores[i],
+                        batchScore: data.subjectGrowth.batchAvg[i]
+                    })).sort((a, b) => b.score - a.score);
+
+                    const strongest = sorted[0];
+                    const focus = sorted[sorted.length - 1];
+                    const insightsPanel = document.getElementById('insights-panel');
+                    const insightsText = document.getElementById('insights-text');
+                    
+                    insightsPanel.style.display = 'block';
+                    let html = `Great progress! You are leading in <strong>${strongest.label}</strong> with <strong>${strongest.score}%</strong>. `;
+                    
+                    if (focus.score < focus.batchScore) {
+                        html += `You are currently behind the batch average in <strong>${focus.label}</strong>. Dedicating more time here could boost your rank. `;
+                    } else if (focus.score < 70) {
+                        html += `Consider revising <strong>${focus.label}</strong> to sharpen your accuracy. `;
+                    }
+
+                    if (data.summary.accuracy > 85) {
+                        html += `<br><span style="color:var(--success); font-weight:600;">✨ Efficiency Tip:</span> Your accuracy is excellent! Try attempting more questions to increase your total score.`;
+                    }
+                    
+                    insightsText.innerHTML = html;
+                }
+            } catch (error) {
+                console.error("Error loading analytics:", error);
+            }
+        }
+        // Auto-run
+        loadAnalytics();
     </script>
 
     

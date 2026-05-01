@@ -1,12 +1,19 @@
 <?php
 session_start();
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
+if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['user', 'trainer', 'admin'])) {
     header("Location: login.php");
     exit();
 }
 require_once 'db.php';
 require_once 'RankingService.php';
-$user_id = $_SESSION['user_id'] ?? 0;
+
+// If role is trainer/admin and user_id is in GET, use it. Otherwise use session.
+if (in_array($_SESSION['role'], ['trainer', 'admin']) && isset($_GET['user_id'])) {
+    $user_id = intval($_GET['user_id']);
+} else {
+    $user_id = $_SESSION['user_id'] ?? 0;
+}
+
 $rankingService = new RankingService();
 
 $batch = 'A';
@@ -137,11 +144,14 @@ while ($result = $results_query->fetch_assoc()) {
     }
 
     $groupedResults[$groupKey]['items'][] = [
+        'id' => $result['id'],
         'exam_title' => $displayExamTitle,
         'rank_text' => $rankText,
         'exam_date' => $result['exam_date'] ?? null,
         'time_taken' => intval($result['time_taken'] ?? 0),
-        'percentage' => $percentage
+        'percentage' => $percentage,
+        'integrity_report' => $result['integrity_report'] ?? null,
+        'trainer_feedback' => $result['trainer_feedback'] ?? null
     ];
 }
 ?>
@@ -238,6 +248,68 @@ while ($result = $results_query->fetch_assoc()) {
             display: flex;
             gap: 14px;
         }
+
+        .integrity-audit {
+            background: #fff5f5;
+            border: 1px dashed #feb2b2;
+            border-radius: var(--radius-m);
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .integrity-header {
+            background: #fed7d7;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #9b2c2c;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .integrity-log {
+            padding: 10px 15px;
+            font-size: 0.75rem;
+            color: #742a2a;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(155, 44, 44, 0.1);
+        }
+
+        .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .mentor-note {
+            background: #f0f7ff;
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius-m);
+            padding: 12px 15px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #1e40af;
+            display: flex;
+            gap: 10px;
+            position: relative;
+        }
+
+        .mentor-note::before {
+            content: '“';
+            font-family: serif;
+            font-size: 2rem;
+            line-height: 1;
+            opacity: 0.2;
+            position: absolute;
+            left: 8px;
+            top: 5px;
+        }
     </style>
 </head>
 
@@ -245,8 +317,20 @@ while ($result = $results_query->fetch_assoc()) {
     <?php include 'nav.php'; ?>
 
     <div class="container">
-        <a href="student_dashboard.php" class="back-link">← Back</a>
-        <h1 class="page-title">Performance History</h1>
+        <a href="<?php echo (in_array($_SESSION['role'], ['admin', 'trainer'])) ? 'student_list.php' : 'student_dashboard.php'; ?>" class="back-link">← Back</a>
+        
+        <?php 
+        $title = "Performance History";
+        if (in_array($_SESSION['role'], ['trainer', 'admin'])) {
+            $u_stmt = $conn->prepare("SELECT username FROM ExamPortal_engine_user WHERE id = ?");
+            $u_stmt->bind_param("i", $user_id);
+            $u_stmt->execute();
+            $u_name = $u_stmt->get_result()->fetch_row()[0] ?? 'Student';
+            $u_stmt->close();
+            $title = "Performance: " . htmlspecialchars($u_name);
+        }
+        ?>
+        <h1 class="page-title"><?php echo $title; ?></h1>
 
         <div class="card" style="padding: 0; overflow: hidden; border: none; box-shadow: var(--shadow-md);">
             <?php if (!empty($groupOrder)): ?>
@@ -271,35 +355,98 @@ while ($result = $results_query->fetch_assoc()) {
                                 <div>
                                     <h3 style="font-size: 1.1rem; margin-bottom: 4px; display:flex; align-items:center;">
                                         <i class="ph-fill ph-check-circle" style="color:var(--success); margin-right:8px;"></i>
-                                        <?php echo htmlspecialchars($item['exam_title']); ?>
-                                        <span style="margin-left:10px; font-size:0.82rem; color:#4f46e5; font-weight:700;">Rank:
-                                            <?php echo htmlspecialchars($item['rank_text']); ?></span>
-                                    </h3>
-                                    <span class="date"><i class="ph ph-calendar-blank"></i>
-                                        <?php echo date('M d, Y', strtotime((string) $item['exam_date'])); ?></span>
-                                    <?php if (!empty($item['time_taken'])): ?>
-                                        <span class="date" style="margin-left: 10px;">
-                                            <i class="ph ph-timer"></i>
-                                            <?php echo floor($item['time_taken'] / 60) . 'm ' . ($item['time_taken'] % 60) . 's'; ?>
-                                        </span>
-                                    <?php endif; ?>
+                                    <div class="exam-title"><?php echo htmlspecialchars($item['exam_title']); ?></div>
+                                    <div class="category-meta">
+                                        <span><i class="ph ph-calendar"></i> <?php echo date('d M, Y', strtotime($item['exam_date'])); ?></span>
+                                        <span><i class="ph ph-clock"></i> <?php echo floor($item['time_taken'] / 60) . "m " . ($item['time_taken'] % 60) . "s"; ?></span>
+                                        <a href="performance_breakdown.php?id=<?php echo $item['id']; ?>" class="text-blue-600 font-semibold hover:underline"><i class="ph ph-chart-pie"></i> Time Analysis</a>
+                                    </div>
                                 </div>
                                 <div class="score-pill">
                                     <i class="ph-bold ph-trophy"></i> <?php echo number_format($item['percentage'], 0) . "%"; ?>
                                 </div>
+                                
+                                <?php if (!empty($item['integrity_report']) && in_array($_SESSION['role'], ['admin', 'trainer'])): 
+                                    $logs = json_decode($item['integrity_report'], true);
+                                    if (!empty($logs)): ?>
+                                    <div style="width: 100%; flex-basis: 100%;">
+                                        <div class="integrity-audit">
+                                            <div class="integrity-header">
+                                                <i class="ph-bold ph-shield-warning"></i> Security Integrity Audit (<?php echo count($logs); ?> Alerts)
+                                            </div>
+                                            <div class="integrity-log">
+                                                <?php foreach ($logs as $log): ?>
+                                                    <div class="log-item">
+                                                        <span><i class="ph ph-warning-circle"></i> <?php echo htmlspecialchars($log['event'] ?? 'Security Alert'); ?></span>
+                                                        <span style="font-family: monospace; opacity: 0.7;"><?php echo htmlspecialchars($log['time'] ?? '--:--'); ?></span>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <?php endif; ?>
+                                <?php endif; ?>
+
+                                <?php if (!empty($item['trainer_feedback'])): ?>
+                                    <div style="width: 100%; flex-basis: 100%;">
+                                        <div class="mentor-note">
+                                            <div style="margin-left: 15px; flex: 1;">
+                                                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                                                    <strong style="color: #1e3a8a;">Mentor's Perspective:</strong>
+                                                    <?php if (in_array($_SESSION['role'], ['admin', 'trainer'])): ?>
+                                                        <button onclick="addFeedback(<?php echo $item['id']; ?>, '<?php echo addslashes($item['trainer_feedback']); ?>')" class="text-[10px] font-bold text-blue-600 hover:underline flex items-center gap-1">
+                                                            <i class="ph ph-pencil-simple"></i> Edit
+                                                        </button>
+                                                    <?php endif; ?>
+                                                </div>
+                                                <p style="margin-top: 4px; font-style: italic;"><?php echo htmlspecialchars($item['trainer_feedback']); ?></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                <?php elseif (in_array($_SESSION['role'], ['admin', 'trainer'])): ?>
+                                    <div style="width: 100%; flex-basis: 100%; margin-top: 10px;">
+                                        <button onclick="addFeedback(<?php echo $item['id']; ?>)" class="text-xs font-bold text-blue-600 bg-blue-50 px-3 py-1.5 rounded-full hover:bg-blue-100 transition flex items-center gap-1">
+                                            <i class="ph ph-chat-centered-text"></i> Leave Feedback
+                                        </button>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endforeach; ?>
             <?php else: ?>
-                <div style="padding: 40px; text-align: center; color: var(--text-secondary);">
-                    No exam history found.
+                <div class="empty-state">
+                    <i class="ph-duotone ph-clipboard-text"></i>
+                    <h3>No exam history yet</h3>
+                    <p>Start practicing to see your growth and detailed performance analytics here.</p>
+                    <a href="take_exam.php" class="btn btn-primary" style="margin-top: 20px;">Take Your First Exam</a>
                 </div>
             <?php endif; ?>
         </div>
     </div>
 
-    
+    <script>
+        async function addFeedback(resultId, existingFeedback = '') {
+            const feedback = prompt("Enter your constructive feedback for the student:", existingFeedback);
+            if (feedback === null) return;
+
+            try {
+                const res = await fetch('api/save_feedback.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ result_id: resultId, feedback: feedback })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert("Error: " + data.error);
+                }
+            } catch (e) {
+                alert("Failed to save feedback.");
+            }
+        }
+    </script>
 
 <style>
 /* Safe Sticky Footer Alignment */

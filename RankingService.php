@@ -156,12 +156,75 @@ class RankingService
                 }
 
                 $category = $data['category'] ?? null;
+                $integrity_report = $data['integrity_report'] ?? null;
+                $responses_json = $data['responses_json'] ?? null;
+                $time_analysis_json = $data['time_analysis_json'] ?? null;
 
-                // Insert result with category so downstream reporting can split by category.
-                $stmt = $conn->prepare("INSERT INTO ExamPortal_exam_results (user_id, exam_id, schedule_id, exam_name, category, score, total_questions, time_taken) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-                $stmt->bind_param("iiissiii", $user_id, $exam_id, $schedule_id, $exam_name, $category, $score, $total_questions, $time_taken);
+                // Insert result
+                $stmt = $conn->prepare("INSERT INTO ExamPortal_exam_results (user_id, exam_id, schedule_id, exam_name, category, score, total_questions, time_taken, integrity_report, responses_json, time_analysis_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                $stmt->bind_param("iiissiiisss", $user_id, $exam_id, $schedule_id, $exam_name, $category, $score, $total_questions, $time_taken, $integrity_report, $responses_json, $time_analysis_json);
                 $stmt->execute();
                 $stmt->close();
+
+                /* 
+                // --- STREAK LOGIC (DISABLED) ---
+                $today = date('Y-m-d');
+                $yesterday = date('Y-m-d', strtotime('-1 day'));
+                
+                $stats_stmt = $conn->prepare("SELECT current_streak, longest_streak, last_exam_date FROM ExamPortal_user_stats WHERE user_id = ?");
+                $stats_stmt->bind_param("i", $user_id);
+                $stats_stmt->execute();
+                $stats_res = $stats_stmt->get_result();
+                
+                if ($stats_row = $stats_res->fetch_assoc()) {
+                    $curr_streak = $stats_row['current_streak'];
+                    $long_streak = $stats_row['longest_streak'];
+                    $last_date = $stats_row['last_exam_date'];
+                    
+                    if ($last_date == $today) {
+                        // Already took an exam today, streak unchanged
+                    } elseif ($last_date == $yesterday) {
+                        $curr_streak++;
+                    } else {
+                        $curr_streak = 1;
+                    }
+                    
+                    if ($curr_streak > $long_streak) $long_streak = $curr_streak;
+                    
+                    // --- BADGE LOGIC ---
+                    $badges = json_decode($stats_row['badges_json'] ?? '[]', true);
+                    
+                    // Consistent Learner (3 Days)
+                    if ($curr_streak >= 3 && !in_array('consistent_learner', $badges)) {
+                        $badges[] = 'consistent_learner';
+                    }
+
+                    // High Flyer (5 exams > 90%)
+                    $high_flyer_check = $conn->prepare("SELECT COUNT(*) as high_scores FROM ExamPortal_exam_results WHERE user_id = ? AND (score / total_questions) >= 0.9");
+                    $high_flyer_check->bind_param("i", $user_id);
+                    $high_flyer_check->execute();
+                    $hf_count = $high_flyer_check->get_result()->fetch_assoc()['high_scores'];
+                    if ($hf_count >= 5 && !in_array('high_flyer', $badges)) {
+                        $badges[] = 'high_flyer';
+                    }
+                    $high_flyer_check->close();
+                    
+                    $badges_json = json_encode($badges);
+                    // -------------------
+
+                    $upd_stats = $conn->prepare("UPDATE ExamPortal_user_stats SET current_streak = ?, longest_streak = ?, last_exam_date = ?, badges_json = ? WHERE user_id = ?");
+                    $upd_stats->bind_param("iissi", $curr_streak, $long_streak, $today, $badges_json, $user_id);
+                    $upd_stats->execute();
+                    $upd_stats->close();
+                } else {
+                    $ins_stats = $conn->prepare("INSERT INTO ExamPortal_user_stats (user_id, current_streak, longest_streak, last_exam_date, badges_json) VALUES (?, 1, 1, ?, '[]')");
+                    $ins_stats->bind_param("is", $user_id, $today);
+                    $ins_stats->execute();
+                    $ins_stats->close();
+                }
+                $stats_stmt->close();
+                */
+                // ---------------------
 
                 $batch = $data['batch'] ?? 'A';
                 $year = $data['year'] ?? date('Y');

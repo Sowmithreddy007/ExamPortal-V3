@@ -6,18 +6,19 @@ if (!isset($_SESSION['role']) || !in_array($_SESSION['role'], ['admin', 'trainer
 }
 require_once 'db.php';
 require_once 'QuestionMediaHelper.php';
+require_once 'csrf.php';
 
 $exam_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $message = "";
 
 // Handle Main Exam Update
 if (isset($_POST['update_exam'])) {
+    csrf_verify();
     $title = $_POST['title'];
     $duration = intval($_POST['duration']);
-    $desc = $_POST['description'];
 
-    $stmt = $conn->prepare("UPDATE ExamPortal_exams SET title=?, duration_minutes=?, description=? WHERE id=?");
-    $stmt->bind_param("sisi", $title, $duration, $desc, $exam_id);
+    $stmt = $conn->prepare("UPDATE ExamPortal_exams SET title=?, duration_minutes=? WHERE id=?");
+    $stmt->bind_param("sii", $title, $duration, $exam_id);
     if ($stmt->execute()) {
         $message = "Exam details updated!";
     }
@@ -25,6 +26,7 @@ if (isset($_POST['update_exam'])) {
 
 // Handle Question Add
 if (isset($_POST['add_question'])) {
+    csrf_verify();
     $text = $_POST['q_text'];
     $op_a = $_POST['op_a'];
     $op_b = $_POST['op_b'];
@@ -55,16 +57,21 @@ if (isset($_POST['add_question'])) {
     exit();
 }
 
-// Handle Question Delete
-if (isset($_GET['delete_q'])) {
-    $q_id = intval($_GET['delete_q']);
-    $conn->query("DELETE FROM ExamPortal_exam_questions WHERE id=$q_id AND exam_id=$exam_id");
+// Handle Question Delete (POST only — never via GET)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_q'])) {
+    csrf_verify();
+    $q_id = intval($_POST['delete_q']);
+    $stmt = $conn->prepare("DELETE FROM ExamPortal_exam_questions WHERE id=? AND exam_id=?");
+    $stmt->bind_param("ii", $q_id, $exam_id);
+    $stmt->execute();
+    $stmt->close();
     header("Location: edit_exam.php?id=$exam_id&msg=deleted");
     exit();
 }
 
 // Handle Reorder/Update Question
 if (isset($_POST['update_question'])) {
+    csrf_verify();
     $q_id = intval($_POST['q_id']);
     $text = $_POST['q_text'];
     $op_a = $_POST['op_a'];
@@ -82,13 +89,21 @@ if (isset($_POST['update_question'])) {
 }
 
 
-// Fetch Exam Data
-$exam = $conn->query("SELECT * FROM ExamPortal_exams WHERE id = $exam_id")->fetch_assoc();
+// Fetch Exam Data (parameterized)
+$stmt = $conn->prepare("SELECT * FROM ExamPortal_exams WHERE id = ?");
+$stmt->bind_param("i", $exam_id);
+$stmt->execute();
+$exam = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 if (!$exam)
     die("Exam not found");
 
-// Fetch Questions
-$questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id = $exam_id ORDER BY sort_order ASC, id ASC");
+// Fetch Questions (parameterized)
+$stmt = $conn->prepare("SELECT * FROM ExamPortal_exam_questions WHERE exam_id = ? ORDER BY sort_order ASC, id ASC");
+$stmt->bind_param("i", $exam_id);
+$stmt->execute();
+$questions = $stmt->get_result();
+$stmt->close();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -184,6 +199,7 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
             <div class="card">
                 <h2>Exam Settings</h2>
                 <form method="POST">
+                    <?php csrf_field(); ?>
                     <label>Title</label>
                     <input type="text" name="title" value="<?php echo htmlspecialchars($exam['title']); ?>" required>
 
@@ -195,11 +211,10 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
                         </div>
                     </div>
 
-                    <label>Description (Optional)</label>
-                    <textarea name="description"
-                        rows="3"><?php echo htmlspecialchars($exam['description'] ?? ''); ?></textarea>
-
                     <button type="submit" name="update_exam" class="btn">Save Changes</button>
+                    <button type="button" class="btn" style="background:#10b981;color:white;margin-left:8px;" onclick="copyToBank()">
+                        <i class="ph-bold ph-database"></i> Copy Questions to Bank
+                    </button>
                 </form>
             </div>
 
@@ -207,6 +222,7 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
             <div class="card">
                 <h2>Add New Question</h2>
                 <form method="POST" enctype="multipart/form-data">
+                    <?php csrf_field(); ?>
                     <label>Question Text</label>
                     <input type="text" name="q_text" required placeholder="Enter question...">
                     <p style="margin:-4px 0 12px; color:#64748b; font-size:0.85rem;">For image options, paste the Google Drive link directly, or use <code>Option text [[image:https://drive.google.com/...]]</code>.</p>
@@ -252,6 +268,7 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
                 <?php while ($q = $questions->fetch_assoc()): ?>
                     <div class="q-item">
                         <form method="POST">
+                            <?php csrf_field(); ?>
                             <input type="hidden" name="q_id" value="<?php echo $q['id']; ?>">
                             <div class="row" style="align-items: center;">
                                 <div class="col" style="flex: 0 0 60px;">
@@ -327,9 +344,15 @@ $questions = $conn->query("SELECT * FROM ExamPortal_exam_questions WHERE exam_id
                                 <div class="col" style="flex: 0 0 150px; text-align: right;">
                                     <button type="submit" name="update_question" class="btn"
                                         style="padding: 8px;">Update</button>
-                                    <a href="?id=<?php echo $exam_id; ?>&delete_q=<?php echo $q['id']; ?>"
-                                        style="color:red; margin-left:10px; text-decoration:none;"
-                                        onclick="return confirm('Delete?');">Delete</a>
+                                    </div>
+                                </div>
+                            </form>
+                            <form method="POST" style="display:inline; margin-left:10px;"
+                                onsubmit="return confirm('Delete this question?');">
+                                <?php csrf_field(); ?>
+                                <input type="hidden" name="delete_q" value="<?php echo $q['id']; ?>">
+                                <button type="submit" style="color:red; background:none; border:none; cursor:pointer; font-weight:600;">Delete</button>
+                            </form>
                                 </div>
                             </div>
                         </form>
@@ -354,6 +377,20 @@ body {
 <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 80px; text-align: center; padding: 25px 0; color: #4b5563; font-family: system-ui, -apple-system, sans-serif; font-size: 0.95rem; border-top: 1px solid rgba(0,0,0,0.05); background: transparent; box-sizing: border-box;">
     Roots at <strong style="color: #002147;">SPEC</strong>, Wings via <strong style="color: #002147;">SPECANCIENS</strong> with ❤️
 </div>
+<script>
+async function copyToBank() {
+    if (!confirm('Copy all questions from this exam to the Question Bank? (Duplicates will be skipped)')) return;
+    const fd = new FormData();
+    fd.append('action', 'copy_to_bank');
+    fd.append('csrf_token', '<?php echo htmlspecialchars(csrf_token()); ?>');
+    fd.append('exam_id', '<?php echo $exam_id; ?>');
+    try {
+        const r = await fetch('api/question_bank.php', {method:'POST', body:fd});
+        const data = await r.json();
+        alert(data.success ? '✅ ' + data.message : '❌ ' + (data.error || 'Failed'));
+    } catch(e) { alert('Error: ' + e.message); }
+}
+</script>
 </body>
 
 </html>

@@ -218,6 +218,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'time_taken' => $time_taken,
             'batch' => $batch,
             'year' => $year,
+            'integrity_report' => isset($_POST['integrity_report']) ? $_POST['integrity_report'] : null,
+            'responses_json' => isset($_POST['responses_json']) ? $_POST['responses_json'] : null,
+            'time_analysis_json' => isset($_POST['time_analysis_json']) ? $_POST['time_analysis_json'] : null,
             'timestamp' => time()
         ];
 
@@ -244,9 +247,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $rankingService->processBuffer();
         } else {
             // Fallback: write directly to results table if buffer write fails.
-            $directInsert = $conn->prepare("INSERT INTO ExamPortal_exam_results (user_id, exam_id, schedule_id, exam_name, category, score, total_questions, time_taken) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            $directInsert = $conn->prepare("INSERT INTO ExamPortal_exam_results (user_id, exam_id, schedule_id, exam_name, category, score, total_questions, time_taken, integrity_report, responses_json, time_analysis_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
             if ($directInsert) {
-                $directInsert->bind_param("iiissiii", $user_id, $current_exam_id, $schedule_id, $exam_title, $category, $score, $total, $time_taken);
+                $integrity_report = isset($_POST['integrity_report']) ? $_POST['integrity_report'] : null;
+                $responses_json = isset($_POST['responses_json']) ? $_POST['responses_json'] : null;
+                $time_analysis_json = isset($_POST['time_analysis_json']) ? $_POST['time_analysis_json'] : null;
+                $directInsert->bind_param("iiissiiisss", $user_id, $current_exam_id, $schedule_id, $exam_title, $category, $score, $total, $time_taken, $integrity_report, $responses_json, $time_analysis_json);
                 $directInsert->execute();
                 $directInsert->close();
             }

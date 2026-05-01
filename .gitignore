@@ -1,0 +1,25 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+vendor/
+
+# Environment
+.env
+
+# Uploads (user content)
+uploads/question_images/*
+!uploads/question_images/.gitkeep
+
+# Database
+*.db
+*.sqlite
+
+# Build artifacts
+*.zip
+
+# IDE
+.idea/
+.vscode/
+*.swp

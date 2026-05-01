@@ -11,7 +11,7 @@ $user_id = $_SESSION['user_id'];
 $user_batch = '';
 $user_year = '';
 
-$batch_stmt = $conn->prepare("SELECT batch, year FROM examportal_engine_user WHERE id = ?");
+$batch_stmt = $conn->prepare("SELECT batch, year FROM ExamPortal_engine_user WHERE id = ?");
 $batch_stmt->bind_param("i", $user_id);
 $batch_stmt->execute();
 $batch_result = $batch_stmt->get_result();
@@ -23,7 +23,7 @@ $batch_stmt->close();
 
 // 2. Fetch completed schedule slots for this student
 $completed_schedule_slots = [];
-$c_stmt = $conn->prepare("SELECT schedule_id FROM examportal_exam_results WHERE user_id = ? AND schedule_id IS NOT NULL");
+$c_stmt = $conn->prepare("SELECT schedule_id FROM ExamPortal_exam_results WHERE user_id = ? AND schedule_id IS NOT NULL");
 $c_stmt->bind_param("i", $user_id);
 $c_stmt->execute();
 $c_res = $c_stmt->get_result();
@@ -38,11 +38,11 @@ $c_stmt->close();
 // 3. Fetch ONLY exams for this batch/year that haven't EXPIRED yet
 $current_time = date('Y-m-d H:i:s');
 $exams_sql = "SELECT e.*, s.id AS schedule_id, s.start_time, s.end_time, qc.question_count
-              FROM examportal_exams e
-              INNER JOIN examportal_exam_schedules s ON e.id = s.exam_id
+              FROM ExamPortal_exams e
+              INNER JOIN ExamPortal_exam_schedules s ON e.id = s.exam_id
               INNER JOIN (
                   SELECT exam_id, COUNT(*) AS question_count
-                  FROM examportal_exam_questions
+                  FROM ExamPortal_exam_questions
                   GROUP BY exam_id
               ) qc ON qc.exam_id = e.id
               WHERE e.is_active = 1 

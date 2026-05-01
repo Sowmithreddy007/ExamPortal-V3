@@ -14,10 +14,18 @@ $messageType = "";
 if (isset($_GET['download_question_template'])) {
     header('Content-Type: text/plain; charset=UTF-8');
     header('Content-Disposition: attachment; filename="question_upload_template.gift"');
-    echo "// GIFT template with optional Google Drive image links\n";
-    echo "// Image syntax: [[image:https://drive.google.com/...]]\n\n";
+    echo "// GIFT template - Upload this file alone, or inside a .zip with your images!\n";
+    echo "// \n";
+    echo "// Option A: Simple Text Questions\n";
     echo "::Q1:: What is 2+2? {~3 =4 ~5 ~6} #difficulty: Easy\n\n";
-    echo "::Q2:: Identify the object in the picture? [[image:https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing]] {=Car ~Bike ~Boat ~Plane} #difficulty: Medium\n";
+    echo "// Option B: Multiple Topics and Sub-Topics (For Paper Generator)\n";
+    echo "// Use the #category tag to dynamically group questions in the Paper Generator.\n";
+    echo "::Q2:: Who was the first President? {~Lincoln =Washington ~Adams ~Jefferson} #difficulty: Medium #category: History - American\n\n";
+    echo "// Option C: Local ZIP Images\n";
+    echo "// Put this .gift file and your 'diagram.png' in a folder and ZIP them together.\n";
+    echo "::Q3:: Identify the object in this picture? [[image:diagram.png]] {=Tree ~Bike ~Boat ~Plane} #difficulty: Medium\n\n";
+    echo "// Option D: Google Drive Links\n";
+    echo "::Q4:: Identify the object? [[image:https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/view?usp=sharing]] {=Car ~Bike ~Boat ~Plane} #difficulty: Hard\n";
     exit();
 }
 
@@ -41,6 +49,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $controller->toggleExamStatus($_POST['id'], $_POST['status']);
                 $message = "Exam status updated.";
                 $messageType = "success";
+                break;
+
+            case 'clone':
+                $srcId = intval($_POST['id']);
+                $srcExam = $conn->query("SELECT title, duration_minutes FROM ExamPortal_exams WHERE id = $srcId")->fetch_assoc();
+                if ($srcExam) {
+                    $cloneTitle = 'Copy of ' . $srcExam['title'];
+                    $dur = $srcExam['duration_minutes'];
+                    $stmt = $conn->prepare("INSERT INTO ExamPortal_exams (title, duration_minutes, is_active) VALUES (?, ?, 0)");
+                    $stmt->bind_param("si", $cloneTitle, $dur);
+                    $stmt->execute();
+                    $newId = $conn->insert_id;
+                    $stmt->close();
+                    $conn->query("INSERT INTO ExamPortal_exam_questions (exam_id, question_text, option_a, option_b, option_c, option_d, correct_answer, category, difficulty_level, image_path, sort_order) SELECT $newId, question_text, option_a, option_b, option_c, option_d, correct_answer, category, difficulty_level, image_path, sort_order FROM ExamPortal_exam_questions WHERE exam_id = $srcId");
+                    $message = "Exam cloned as '$cloneTitle'";
+                    $messageType = "success";
+                }
                 break;
         }
     }
@@ -503,6 +528,11 @@ $exams = $controller->getAllExams();
                                         </form>
                                         <a href="edit_exam.php?id=<?php echo $row['id']; ?>" class="btn btn-warning"
                                             style="padding:5px 10px;" title="Edit Exam">✏️</a>
+                                        <form method="POST" onsubmit="return confirm('Clone this exam with all its questions?');" style="display:inline;">
+                                            <input type="hidden" name="action" value="clone">
+                                            <input type="hidden" name="id" value="<?php echo $row['id']; ?>">
+                                            <button type="submit" class="btn btn-secondary" style="padding:5px 10px;" title="Clone Exam">📋</button>
+                                        </form>
                                         <form method="POST" onsubmit="return confirm('Delete this exam?');" style="display:inline;">
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="id" value="<?php echo $row['id']; ?>">
@@ -543,6 +573,10 @@ $exams = $controller->getAllExams();
                     </div>
                     <div class="step" id="step-marker-3">
                         <div class="step-circle">3</div>
+                        <div class="step-label">Paper Generator</div>
+                    </div>
+                    <div class="step" id="step-marker-4">
+                        <div class="step-circle">4</div>
                         <div class="step-label">Review & Save</div>
                     </div>
                 </div>
@@ -583,11 +617,11 @@ $exams = $controller->getAllExams();
                         <div class="studio-options">
                             <div class="studio-card" id="card-upload" onclick="selectUploadMode()">
                                 <i class="ph-bold ph-upload-simple" style="font-size: 2rem; color:var(--primary);"></i>
-                                <h3>Bulk Upload GIFT</h3>
-                                <p style="font-size:0.8rem; color:#64748b;">Process 2000+ questions with atomic duplicate checks and optional Google Drive image links.
+                                <h3>Bulk Upload GIFT / ZIP</h3>
+                                <p style="font-size:0.8rem; color:#64748b;">Process 2000+ questions. Upload a .gift file, or a .zip file bundling your GIFT file and images!
                                 </p>
                                 <div id="fileInfo" style="margin-top:10px; font-weight:bold; color:var(--success);"></div>
-                                <input type="file" name="csv_file" id="csvInput" accept=".gift,.txt,.quiz" style="display:none;"
+                                <input type="file" name="csv_file" id="csvInput" accept=".gift,.txt,.quiz,.zip" style="display:none;"
                                     onchange="handleFileSelect(this)">
                             </div>
                             <div class="studio-card" id="card-manual" onclick="showManualEntry()">
@@ -606,8 +640,8 @@ $exams = $controller->getAllExams();
                             </div>
                             <p style="margin:0 0 12px; color:#64748b; font-size:0.9rem;">
                                 Use GIFT format:
-                                <code>::Question Title:: Question text [[image:GOOGLE_DRIVE_LINK]] {=Correct ~Option2 ~Option3 ~Option4} #difficulty: Medium</code>.
-                                For image questions, keep the link in Google Drive and place it inside <code>[[image:...]]</code>.
+                                <code>::Question Title:: Question text [[image:my_image.png]] {=Correct ~Option2 ~Option3} #difficulty: Medium</code>.<br>
+                                <strong>For images:</strong> Put your `.gift` file and image files inside one folder, compress them as a `.zip`, and upload the `.zip`! You can also still use Google Drive links <code>[[image:https://drive...]]</code> if you prefer.
                             </p>
                         </div>
 
@@ -658,19 +692,50 @@ $exams = $controller->getAllExams();
 
                         <div style="display:flex; justify-content:space-between; margin-top:20px;">
                             <button type="button" class="btn btn-secondary" onclick="prevStep(1)">&larr; Back</button>
-                            <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next: Review &rarr;</button>
+                            <button type="button" class="btn btn-primary" onclick="parseBulkFileAndGotoStep3()">Next: Paper Generator &rarr;</button>
                         </div>
                     </div>
 
-                    <!-- STEP 3 -->
+                    <!-- STEP 3 (Paper Generator) -->
                     <div id="step-3" class="wizard-step" style="display:none;">
+                        <h3 style="margin-bottom:10px;">Pre-Final Paper Generator</h3>
+                        <p style="color:#64748b; font-size:0.9rem; margin-bottom:20px;">Select the categories or specific questions you want to include in your paper. You can pick as many or as few as you like.</p>
+                        
+                        <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap: wrap;">
+                            <!-- Category Panel -->
+                            <div style="flex:1; background:#f8fafc; padding:20px; border-radius:12px; border:1px solid #e2e8f0; min-width: 300px;">
+                                <h4>Topics Found</h4>
+                                <div id="categoriesList" style="margin-top:15px; display:flex; flex-direction:column; gap:10px;">
+                                    <div style="text-align:center; color:#94a3b8; font-size: 0.85rem;">Processing uploaded questions...</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Preview Panel -->
+                            <div style="flex:2; min-width: 300px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <h4>Generated Preview (<span id="previewCount">0</span> selected)</h4>
+                                </div>
+                                <div id="paperPreviewDisplay" style="margin-top:15px; max-height:450px; overflow-y:auto; border:1px solid #e2e8f0; border-radius:8px; padding:15px; background:#fff;">
+                                    <div style="text-align:center; color:#94a3b8; padding:30px;">Select topics or questions to generate a paper preview.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; margin-top:20px;">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(2)">&larr; Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(4)">Next: Review & Save &rarr;</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4 -->
+                    <div id="step-4" class="wizard-step" style="display:none;">
                         <h3>Review Exam</h3>
                         <div style="background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:20px;">
                             <p><strong>Title:</strong> <span id="reviewTitle"></span></p>
                             <p><strong>Duration:</strong> <span id="reviewDuration"></span> mins</p>
-                            <p><strong>Manual Questions:</strong> <span id="reviewCount">0</span></p>
+                            <p><strong>Final Questions:</strong> <span id="reviewCount">0</span></p>
                             <p><strong>Bulk File:</strong> <span id="reviewFile">None</span></p>
-                            <p><strong>Image Source:</strong> <span>GIFT Google Drive links</span></p>
+                            <p><strong>Image Source:</strong> <span>GIFT Google Drive links / Extracted ZIP</span></p>
                             <div style="margin-top:10px; font-size:0.85rem; color:#64748b;">
                                 <i class="ph-bold ph-info"></i> Bulk files are processed on the server to handle large
                                 datasets. Use GIFT syntax for options and image links.
@@ -678,14 +743,35 @@ $exams = $controller->getAllExams();
                         </div>
 
                         <div style="display:flex; justify-content:space-between;">
-                            <button type="button" class="btn btn-secondary" onclick="prevStep(2)">&larr; Back</button>
-                            <button type="submit" class="btn btn-success">✅ Create
-                                Exam</button>
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(3)">&larr; Back</button>
+                            <button type="submit" class="btn btn-success">✅ Publish Paper</button>
                         </div>
                     </div>
                 </form>
             </div>
         <?php endif; ?>
+    </div>
+
+    <!-- QUESTION SELECTION MODAL -->
+    <div id="categoryModal" class="modal">
+        <div class="modal-content" style="width: 800px; max-width: 95%;">
+            <div class="modal-header" style="color:var(--primary);">
+                <i class="ph-bold ph-list-checks"></i> Select Questions: <span id="modalCategoryTitle" style="margin-left:5px;"></span>
+            </div>
+            <div class="modal-body" style="max-height: 400px; overflow-y: auto; padding-right:10px;">
+                <div style="margin-bottom:15px; display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:10px; border-radius:8px;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:bold; margin:0;">
+                        <input type="checkbox" id="modalSelectAll" onchange="toggleCategoryAll(this.checked)"> Select All in Topic
+                    </label>
+                    <span style="font-size:0.85rem; color:#64748b; font-weight:bold;" id="modalSelectedCount">0 selected</span>
+                </div>
+                <div id="modalQuestionsList">
+                </div>
+            </div>
+            <div class="modal-footer" style="margin-top:15px;">
+                <button type="button" class="btn btn-primary" onclick="closeCategoryModal()">Done</button>
+            </div>
+        </div>
     </div>
 
     <!-- RESOLVE CONFLICTS MODAL -->
@@ -741,6 +827,10 @@ $exams = $controller->getAllExams();
 
     <script>
         // Global State
+        let allUploadedQuestions = [];
+        let finalPaperQuestions = [];
+        let selectedQuestionIndices = new Set();
+        let currentModalCategory = "";
         let questions = []; // Raw questions before send
         let validQuestionsState = []; // Questions proven to be valid by the backend (includes internal valid + non-duplicate)
         let duplicateQuestionsState = []; // Current duplicates being reviewed
@@ -751,17 +841,17 @@ $exams = $controller->getAllExams();
             document.getElementById('step-' + step).style.display = 'block';
 
             // Update steppers
-            for (let i = 1; i <= 3; i++) {
+            for (let i = 1; i <= 4; i++) {
                 let el = document.getElementById('step-marker-' + i);
                 if (i < step) { el.classList.remove('active'); el.classList.add('completed'); }
                 else if (i === step) { el.classList.remove('completed'); el.classList.add('active'); }
                 else { el.classList.remove('active'); el.classList.remove('completed'); }
             }
 
-            if (step === 3) {
+            if (step === 4) {
                 document.getElementById('reviewTitle').innerText = document.getElementById('examTitle').value;
                 document.getElementById('reviewDuration').innerText = document.getElementById('examDuration').value;
-                document.getElementById('reviewCount').innerText = questions.length;
+                document.getElementById('reviewCount').innerText = finalPaperQuestions.length;
 
                 const fileInput = document.getElementById('csvInput');
                 if (fileInput.files.length > 0) {
@@ -854,6 +944,212 @@ $exams = $controller->getAllExams();
             renderQuestions();
         }
 
+        // --- PAPER GENERATOR LOGIC ---
+        async function parseBulkFileAndGotoStep3() {
+            const formData = new FormData(document.getElementById('examForm'));
+            if (!document.getElementById('csvInput').files.length && questions.length === 0) {
+                 alert("Please add manual questions or upload a file first.");
+                 return;
+            }
+            
+            if (document.getElementById('csvInput').files.length > 0) {
+                document.getElementById('loadingOverlay').style.display = 'flex';
+                try {
+                    const response = await fetch('api/parse_exam_file.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const result = await response.json();
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    if (result.success) {
+                        allUploadedQuestions = result.questions || []; 
+                        if (questions.length > 0) allUploadedQuestions = allUploadedQuestions.concat(questions);
+                        populateGeneratorUI();
+                        nextStep(3);
+                    } else {
+                        alert("Error parsing file: " + result.error);
+                    }
+                } catch(e) {
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    alert("Network error.");
+                }
+            } else {
+                allUploadedQuestions = questions || [];
+                populateGeneratorUI();
+                nextStep(3);
+            }
+        }
+
+        function populateGeneratorUI() {
+            // Group by category, keep indices
+            const catMap = new Map();
+            allUploadedQuestions.forEach((q, idx) => {
+                let cat = q.category || 'Uncategorized';
+                if (!catMap.has(cat)) catMap.set(cat, []);
+                catMap.get(cat).push(idx);
+            });
+
+            const list = document.getElementById('categoriesList');
+            if (catMap.size === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size: 0.85rem;">No questions found.</div>';
+                return;
+            }
+
+            let html = '';
+            for (let [cat, indices] of catMap.entries()) {
+                // Escape single quotes for html onclick
+                let safeCat = cat.replace(/'/g, "\\'");
+                html += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:12px; border-radius:8px; border:1px solid #e2e8f0;">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600; flex:1; margin:0;">
+                            <input type="checkbox" class="cat-master-check" data-cat="${Math.random().toString(36).substr(2, 9)}" onchange="toggleCategoryCheck('${safeCat}', this.checked)" id="cat_chk_${safeCat.replace(/\s+/g, '_')}"> 
+                            <span>${cat} <small style="color:#64748b; font-weight:normal;">(${indices.length} questions)</small></span>
+                        </label>
+                        <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.8rem;" onclick="openCategoryModal('${safeCat}')">
+                            <i class="ph-bold ph-list-dashes"></i> View / Select
+                        </button>
+                    </div>
+                `;
+            }
+            list.innerHTML = html;
+            
+            // Link data-cat to exact string mapping since HTML data attributes are safer than keeping string in selector
+            let chkIndex = 0;
+            document.querySelectorAll('.cat-master-check').forEach(chk => {
+                chk.setAttribute('data-actual-cat', Array.from(catMap.keys())[chkIndex]);
+                chkIndex++;
+            });
+            
+            syncPreview();
+        }
+
+        function toggleCategoryCheck(category, isChecked) {
+            allUploadedQuestions.forEach((q, idx) => {
+                if ((q.category || 'Uncategorized') === category) {
+                    if (isChecked) selectedQuestionIndices.add(idx);
+                    else selectedQuestionIndices.delete(idx);
+                }
+            });
+            syncPreview();
+        }
+
+        function updateCategoryCheckboxes() {
+            // Uncheck or check category masters based on partial/full
+            const catMap = new Map();
+            allUploadedQuestions.forEach((q, idx) => {
+                let cat = q.category || 'Uncategorized';
+                if (!catMap.has(cat)) catMap.set(cat, []);
+                catMap.get(cat).push(idx);
+            });
+
+            document.querySelectorAll('.cat-master-check').forEach(cb => {
+                let cat = cb.getAttribute('data-actual-cat');
+                let indices = catMap.get(cat) || [];
+                let selectedCount = indices.filter(idx => selectedQuestionIndices.has(idx)).length;
+                cb.checked = (selectedCount > 0 && selectedCount === indices.length);
+                cb.indeterminate = (selectedCount > 0 && selectedCount < indices.length);
+            });
+        }
+
+        function openCategoryModal(category) {
+            currentModalCategory = category;
+            document.getElementById('modalCategoryTitle').innerText = category;
+            
+            let html = '';
+            let indices = [];
+            allUploadedQuestions.forEach((q, idx) => {
+                if ((q.category || 'Uncategorized') === category) {
+                    indices.push({idx, q});
+                }
+            });
+
+            indices.forEach(({idx, q}) => {
+                let isChecked = selectedQuestionIndices.has(idx) ? 'checked' : '';
+                html += `
+                    <div style="padding:10px; border-bottom:1px solid #f1f5f9; display:flex; align-items:flex-start; gap:10px;">
+                        <input type="checkbox" style="margin-top:4px;" id="mq_${idx}" ${isChecked} onchange="toggleQuestionCheck(${idx}, this.checked)">
+                        <label for="mq_${idx}" style="cursor:pointer; flex:1; font-weight:normal; margin:0;">
+                            <div style="font-weight:500; font-size: 0.95rem;">${q.question}</div>
+                            ${q.image_path ? `<img src="${q.image_path}" style="max-height:80px; margin-top:5px; border-radius:4px;">` : ''}
+                            <div style="font-size:0.8rem; color:#64748b; margin-top:4px;">Difficulty: <span style="font-weight:500;">${q.difficulty || 'N/A'}</span> • Ans: <span style="font-weight:500;">${String(q.answer).toUpperCase()}</span></div>
+                        </label>
+                    </div>
+                `;
+            });
+            document.getElementById('modalQuestionsList').innerHTML = html;
+            document.getElementById('categoryModal').style.display = 'flex';
+            updateModalSelectAllStatus();
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+        }
+
+        function toggleQuestionCheck(idx, isChecked) {
+            if (isChecked) selectedQuestionIndices.add(idx);
+            else selectedQuestionIndices.delete(idx);
+            
+            updateModalSelectAllStatus();
+            syncPreview();
+        }
+
+        function toggleCategoryAll(isChecked) {
+            allUploadedQuestions.forEach((q, idx) => {
+                if ((q.category || 'Uncategorized') === currentModalCategory) {
+                    if (isChecked) selectedQuestionIndices.add(idx);
+                    else selectedQuestionIndices.delete(idx);
+                    let cb = document.getElementById('mq_' + idx);
+                    if (cb) cb.checked = isChecked;
+                }
+            });
+            updateModalSelectAllStatus();
+            syncPreview();
+        }
+
+        function updateModalSelectAllStatus() {
+            let total = 0;
+            let selected = 0;
+            allUploadedQuestions.forEach((q, idx) => {
+                if ((q.category || 'Uncategorized') === currentModalCategory) {
+                    total++;
+                    if (selectedQuestionIndices.has(idx)) selected++;
+                }
+            });
+            let sa = document.getElementById('modalSelectAll');
+            if (sa) {
+                sa.checked = (selected > 0 && selected === total);
+                sa.indeterminate = (selected > 0 && selected < total);
+            }
+            let sc = document.getElementById('modalSelectedCount');
+            if (sc) sc.innerText = `${selected} of ${total} selected`;
+        }
+
+        function syncPreview() {
+            updateCategoryCheckboxes();
+            
+            finalPaperQuestions = Array.from(selectedQuestionIndices).sort((a,b) => a-b).map(idx => allUploadedQuestions[idx]);
+            
+            const countLabel = document.getElementById('previewCount');
+            if(countLabel) countLabel.innerText = finalPaperQuestions.length;
+            renderPaperPreview();
+        }
+
+        function renderPaperPreview() {
+            const list = document.getElementById('paperPreviewDisplay');
+            if (finalPaperQuestions.length === 0) {
+                list.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:30px;">Select topics or questions to generate a paper preview.</div>';
+                return;
+            }
+            
+            list.innerHTML = finalPaperQuestions.map((q, idx) => `
+                <div style="margin-bottom:15px; padding-bottom:15px; border-bottom:1px solid #e2e8f0;">
+                    <div style="font-weight:600; font-size:0.95rem;">${idx + 1}. ${q.question}</div>
+                    ${q.image_path ? `<img src="${q.image_path}" style="max-height:100px; margin-top:8px; border-radius:6px;">` : ''}
+                    <div style="font-size:0.8rem; color:#64748b; margin-top:5px;">${q.category || 'Uncategorized'} • ${q.difficulty || 'N/A'} • Ans: ${String(q.answer).toUpperCase()}</div>
+                </div>
+            `).join('');
+        }
+
         // --- ATOMIC SUBMISSION LOGIC ---
 
         async function submitAtomicExam(e) {
@@ -864,7 +1160,9 @@ $exams = $controller->getAllExams();
 
             const formData = new FormData(document.getElementById('examForm'));
             // Ensure questions data is attached
-            formData.set('questions_data', JSON.stringify(questions));
+            formData.set('questions_data', JSON.stringify(finalPaperQuestions));
+            // Prevent the backend from re-parsing the entire original uploaded .zip file or .gift
+            formData.delete('csv_file');
 
             try {
                 const response = await fetch('api/create_exam_atomic.php', {

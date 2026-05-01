@@ -149,7 +149,7 @@ class ExamStudioController
         $matches = [];
         $sources = [];
 
-        if (preg_match_all('/\[\[\s*image\s*:\s*(https?:\/\/[^\]]+)\]\]/i', $text, $matches)) {
+        if (preg_match_all('/\[\[\s*image\s*:\s*([^\]]+)\]\]/i', $text, $matches)) {
             $sources = array_merge($sources, $matches[1]);
         }
 
@@ -157,7 +157,7 @@ class ExamStudioController
             $sources = array_merge($sources, $matches[1]);
         }
 
-        if (preg_match_all('/(?:^|\n)\s*image\s*:\s*(https?:\/\/\S+)/i', $text, $matches)) {
+        if (preg_match_all('/(?:^|\n)\s*image\s*:\s*(\S+)/i', $text, $matches)) {
             $sources = array_merge($sources, $matches[1]);
         }
 
@@ -496,11 +496,15 @@ class ExamStudioController
     }
 
     // Helper to read file entirely (memory efficient enough for atomic check of ~2000 rows)
-    private function readQuestionsFromFile($filePath, $defaultCategory, $uploadedImages = [], $fileOriginalName = null)
+    public function readQuestionsFromFile($filePath, $defaultCategory, $uploadedImages = [], $fileOriginalName = null)
     {
         $questions = [];
         $originalName = strtolower(trim((string) $fileOriginalName));
         $ext = pathinfo($originalName, PATHINFO_EXTENSION);
+
+        if ($ext === 'zip') {
+            return $this->extractAndProcessZip($filePath, $defaultCategory, $uploadedImages, $originalName);
+        }
 
         // Primary mode: GIFT file parsing.
         if (in_array($ext, ['gift', 'txt', 'quiz'], true) || $ext === '') {
@@ -558,6 +562,81 @@ class ExamStudioController
         }
 
         return $questions;
+    }
+
+    private function extractAndProcessZip($filePath, $defaultCategory, $uploadedImages, $fileOriginalName)
+    {
+        $zip = new ZipArchive();
+        if ($zip->open($filePath) !== true) {
+            return [];
+        }
+
+        $tempDir = __DIR__ . '/../uploads/temp_zip_' . uniqid();
+        if (!is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
+
+        $zip->extractTo($tempDir);
+        $zip->close();
+
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($tempDir));
+        $mainGiftFile = null;
+        $imageFiles = [];
+
+        foreach ($iterator as $file) {
+            if ($file->isDir()) continue;
+
+            $ext = strtolower($file->getExtension());
+            if (in_array($ext, ['gift', 'txt', 'quiz'])) {
+                if ($mainGiftFile === null) {
+                    $mainGiftFile = $file->getPathname();
+                }
+            } elseif (in_array($ext, ['png', 'jpg', 'jpeg', 'gif', 'webp'])) {
+                $imageFiles[] = $file->getPathname();
+            }
+        }
+
+        if (!$mainGiftFile) {
+            $this->deleteDirectory($tempDir);
+            return [];
+        }
+
+        $uploadDir = __DIR__ . '/../uploads/question_images';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        foreach ($imageFiles as $imgPath) {
+            $baseName = basename($imgPath);
+            $cleanName = preg_replace('/[^A-Za-z0-9._-]/', '_', $baseName);
+            $targetName = time() . '_' . mt_rand(1000, 9999) . '_' . $cleanName;
+            $targetPath = $uploadDir . '/' . $targetName;
+
+            if (rename($imgPath, $targetPath)) {
+                $storedPath = 'uploads/question_images/' . $targetName;
+                $uploadedImages[$baseName] = $storedPath;
+                $uploadedImages[$cleanName] = $storedPath;
+            }
+        }
+
+        $questions = $this->readQuestionsFromFile($mainGiftFile, $defaultCategory, $uploadedImages, basename($mainGiftFile));
+
+        $this->deleteDirectory($tempDir);
+
+        return $questions;
+    }
+
+    private function deleteDirectory($dir) {
+        if (!file_exists($dir)) return true;
+        if (!is_dir($dir) || is_link($dir)) return unlink($dir);
+        foreach (scandir($dir) as $item) {
+            if ($item == '.' || $item == '..') continue;
+            if (!$this->deleteDirectory($dir . "/" . $item)) {
+                chmod($dir . "/" . $item, 0777);
+                if (!$this->deleteDirectory($dir . "/" . $item)) return false;
+            }
+        }
+        return rmdir($dir);
     }
 
     private function readGiftQuestionsFromFile($filePath, $defaultCategory, $uploadedImages = [])
@@ -636,11 +715,16 @@ class ExamStudioController
         $choiceSpec = trim($parts[2]);
         $tailSpec = trim($parts[3]);
         $difficulty = 'Medium';
+        $category = $defaultCategory;
+
         if (preg_match('/#\s*difficulty\s*:\s*([^\n#]+)/i', $tailSpec, $diffMatch)) {
             $difficulty = $this->normalizeDifficulty(trim($diffMatch[1]), 'Medium');
-        } elseif (preg_match('/#\s*category\s*:\s*([^\n#]+)/i', $tailSpec, $catMatch)) {
-            // Backward compatibility for older templates using category marker.
-            $difficulty = $this->normalizeDifficulty(trim($catMatch[1]), 'Medium');
+        }
+
+        if (preg_match('/#\s*category\s*:\s*([^\n#]+)/i', $tailSpec, $catMatch)) {
+            $category = trim($catMatch[1]);
+        } elseif (preg_match('/#\s*topic\s*:\s*([^\n#]+)/i', $tailSpec, $topMatch)) {
+            $category = trim($topMatch[1]);
         }
 
         // Optional GIFT-style title fallback if question text is omitted.
@@ -651,7 +735,7 @@ class ExamStudioController
         $imageSpec = $this->extractImageSpecFromGiftQuestion($questionText);
         $questionText = trim(preg_replace('/\[\[\s*image\s*:\s*[^\]]+\s*\]\]/i', '', $questionText));
         $questionText = trim(preg_replace('/\[\s*image\s*:\s*[^\]]+\s*\]/i', '', $questionText));
-        $questionText = trim(preg_replace('/(?:^|\n)\s*image\s*:\s*https?:\/\/\S+\s*$/im', '', $questionText));
+        $questionText = trim(preg_replace('/(?:^|\n)\s*image\s*:\s*\S+\s*$/im', '', $questionText));
 
         if ($questionText === '') {
             return null;
@@ -689,7 +773,7 @@ class ExamStudioController
             'question' => $this->unescapeGiftText($questionText),
             'options' => array_map([$this, 'unescapeGiftText'], $options),
             'answer' => $answers[$correctIndex] ?? 'a',
-            'category' => $defaultCategory,
+            'category' => $category,
             'difficulty' => $difficulty,
             'image_path' => $resolvedImage
         ];
@@ -793,15 +877,15 @@ class ExamStudioController
     {
         $questionText = (string) $questionText;
 
-        if (preg_match('/\[\[\s*image\s*:\s*(https?:\/\/[^\]\s]+)[^\]]*\]\]/i', $questionText, $m)) {
+        if (preg_match('/\[\[\s*image\s*:\s*([^\]\s]+)[^\]]*\]\]/i', $questionText, $m)) {
             return trim($m[1]);
         }
 
-        if (preg_match('/\[\s*image\s*:\s*(https?:\/\/[^\]\s]+)[^\]]*\]/i', $questionText, $m)) {
+        if (preg_match('/\[\s*image\s*:\s*([^\]\s]+)[^\]]*\]/i', $questionText, $m)) {
             return trim($m[1]);
         }
 
-        if (preg_match('/(?:^|\n)\s*image\s*:\s*(https?:\/\/\S+)/i', $questionText, $m)) {
+        if (preg_match('/(?:^|\n)\s*image\s*:\s*(\S+)/i', $questionText, $m)) {
             return trim($m[1]);
         }
 

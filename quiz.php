@@ -89,7 +89,7 @@ if (strpos($exam_type, 'dynamic_') === 0) {
     $exam_duration = $exam_meta ? $exam_meta['duration_minutes'] : 20;
 
     // Respect sort_order
-    $sql = "SELECT id, question_text, option_a, option_b, option_c, option_d, image_path FROM ExamPortal_exam_questions WHERE exam_id = ? ORDER BY sort_order ASC, id ASC";
+    $sql = "SELECT id, question_text, option_a, option_b, option_c, option_d, image_path, category, difficulty_level FROM ExamPortal_exam_questions WHERE exam_id = ? ORDER BY sort_order ASC, id ASC";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("i", $exam_id);
 } else {
@@ -116,7 +116,7 @@ if (strpos($exam_type, 'dynamic_') === 0) {
 
     $exam_title = ucfirst($exam_type);
     $exam_duration = 20; // Default for static
-    $sql = "SELECT id, question_text, option_a, option_b, option_c, option_d, image_path FROM ExamPortal_exam_questions WHERE category = ? ORDER BY RAND() LIMIT 10";
+    $sql = "SELECT id, question_text, option_a, option_b, option_c, option_d, image_path, category, difficulty_level FROM ExamPortal_exam_questions WHERE category = ? ORDER BY RAND() LIMIT 10";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $exam_type);
 }
@@ -348,12 +348,24 @@ if (strpos($exam_type, 'dynamic_') === 0) {
                         $row['image_path'] ?? ''
                     );
                     ?>
-                    <div class="question-card">
+                    <div class="question-card" data-q-id="<?php echo $row['id']; ?>">
                         <div class="question-text">
-                            <span style="color: var(--accent); margin-right: 8px;">Q<?php echo $q_num++; ?>.</span>
-                            <?php if ($questionContent['text'] !== ''): ?>
-                                <?php echo nl2br(htmlspecialchars($questionContent['text'])); ?>
-                            <?php endif; ?>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                                <div>
+                                    <span style="color: var(--accent); margin-right: 8px;">Q<?php echo $q_num++; ?>.</span>
+                                    <?php if ($questionContent['text'] !== ''): ?>
+                                        <?php echo nl2br(htmlspecialchars($questionContent['text'])); ?>
+                                    <?php endif; ?>
+                                </div>
+                                <div style="display:flex; gap: 8px;">
+                                    <span style="font-size: 0.70rem; font-weight: 600; color: #475569; background: #e2e8f0; padding: 4px 10px; border-radius: 99px; text-transform: uppercase;">
+                                        <?php echo htmlspecialchars($row['category'] ?? 'General'); ?>
+                                    </span>
+                                    <span style="font-size: 0.70rem; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 4px 10px; border-radius: 99px; border: 1px solid #e2e8f0;">
+                                        <?php echo htmlspecialchars($row['difficulty_level'] ?? 'Medium'); ?>
+                                    </span>
+                                </div>
+                            </div>
                         </div>
 
                         <?php if (!empty($questionContent['image'])): ?>
@@ -410,6 +422,53 @@ if (strpos($exam_type, 'dynamic_') === 0) {
         const maxWarnings = 3;
         const form = document.getElementById('examForm');
         let isSubmitting = false;
+        let integrityLogs = []; // Initialize proctoring logs
+        let questionTimes = {}; // question_id -> ms
+        let userResponses = {}; // question_id -> option
+        let activeQuestionId = null;
+        let lastTimeSlice = Date.now();
+
+        // 1. Accumulate time spent on the active question
+        function tallyTime() {
+            if (activeQuestionId) {
+                const now = Date.now();
+                const delta = now - lastTimeSlice;
+                questionTimes[activeQuestionId] = (questionTimes[activeQuestionId] || 0) + delta;
+                lastTimeSlice = now;
+            }
+        }
+
+        // 2. Track which question is currently in view
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.intersectionRatio > 0.5) {
+                    tallyTime();
+                    // Each question-card needs a data-q-id attribute (we'll add that next)
+                    activeQuestionId = entry.target.getAttribute('data-q-id');
+                }
+            });
+        }, { threshold: [0.5] });
+
+        document.querySelectorAll('.question-card').forEach(card => observer.observe(card));
+
+        // 3. Capture responses as they happen
+        document.addEventListener('change', (e) => {
+            if (e.target.name && e.target.name.startsWith('q')) {
+                const qId = e.target.name.substring(1);
+                userResponses[qId] = e.target.value;
+            }
+        });
+
+        function logIntegrityEvent(reason) {
+            const now = new Date();
+            const timestamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            integrityLogs.push({
+                event: reason,
+                time: timestamp,
+                remaining_time: document.querySelector('#timer').textContent
+            });
+            console.log("Integrity Logged:", reason);
+        }
 
         function updateTimeAndSubmit() {
             if (isSubmitting) return;
@@ -423,6 +482,31 @@ if (strpos($exam_type, 'dynamic_') === 0) {
             if (taken > totalExamSeconds) taken = totalExamSeconds;
 
             document.getElementById('time_taken').value = taken;
+
+            // Final Tally for Analytics
+            tallyTime();
+
+            // Inject proctoring logs
+            const integrityInput = document.createElement('input');
+            integrityInput.type = 'hidden';
+            integrityInput.name = 'integrity_report';
+            integrityInput.value = JSON.stringify(integrityLogs);
+            form.appendChild(integrityInput);
+
+            // Inject Analytics: Responses
+            const responsesInput = document.createElement('input');
+            responsesInput.type = 'hidden';
+            responsesInput.name = 'responses_json';
+            responsesInput.value = JSON.stringify(userResponses);
+            form.appendChild(responsesInput);
+
+            // Inject Analytics: Time Spent
+            const timeAnalysisInput = document.createElement('input');
+            timeAnalysisInput.type = 'hidden';
+            timeAnalysisInput.name = 'time_analysis_json';
+            timeAnalysisInput.value = JSON.stringify(questionTimes);
+            form.appendChild(timeAnalysisInput);
+
             form.submit();
         }
 
@@ -451,6 +535,10 @@ if (strpos($exam_type, 'dynamic_') === 0) {
         function triggerWarning(reason) {
             if (isSubmitting) return;
             warnings++;
+            
+            // Log the event
+            logIntegrityEvent(reason);
+
             const toast = document.getElementById('warning-toast');
             if (warnings >= maxWarnings) {
                 alert("Security Violation: Exam auto-submitting.");

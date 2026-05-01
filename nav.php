@@ -31,6 +31,9 @@ $role = $_SESSION['role'] ?? 'guest';
                                                 <a href="exam_studio.php"
                                                         class="px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-500 hover:text-white transition <?php echo $current_page == 'exam_studio.php' ? 'bg-indigo-700 text-white' : 'text-indigo-100'; ?>"><i
                                                                 class="ph-bold ph-pencil-simple text-sm"></i> Exam Studio</a>
+                                                <a href="question_bank.php"
+                                                        class="px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-500 hover:text-white transition <?php echo $current_page == 'question_bank.php' ? 'bg-indigo-700 text-white' : 'text-indigo-100'; ?>"><i
+                                                                class="ph-bold ph-database"></i> Q-Bank</a>
                                                 <a href="admin_leaderboard.php"
                                                         class="px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-500 hover:text-white transition <?php echo $current_page == 'admin_leaderboard.php' ? 'bg-indigo-700 text-white' : 'text-indigo-100'; ?>"><i
                                                                 class="ph-bold ph-trophy"></i> Leaderboard</a>
@@ -44,6 +47,9 @@ $role = $_SESSION['role'] ?? 'guest';
                                                 <a href="exam_studio.php"
                                                         class="px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-500 hover:text-white transition <?php echo $current_page == 'exam_studio.php' ? 'bg-indigo-700 text-white' : 'text-indigo-100'; ?>"><i
                                                                 class="ph-bold ph-pencil-simple"></i> Exam Studio</a>
+                                                <a href="question_bank.php"
+                                                        class="px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-500 hover:text-white transition <?php echo $current_page == 'question_bank.php' ? 'bg-indigo-700 text-white' : 'text-indigo-100'; ?>"><i
+                                                                class="ph-bold ph-database"></i> Q-Bank</a>
                                                 <a href="admin_leaderboard.php"
                                                         class="px-3 py-2 rounded-md text-sm font-medium hover:bg-indigo-500 hover:text-white transition <?php echo $current_page == 'admin_leaderboard.php' ? 'bg-indigo-700 text-white' : 'text-indigo-100'; ?>"><i
                                                                 class="ph-bold ph-trophy"></i> Leaderboard</a>

@@ -385,6 +385,8 @@ if (file_exists($statsFile)) {
                         <th>Email</th>
                         <th>Batch</th>
                         <th>Academic Year</th>
+                        <th style="text-align: center;">Avg Score</th>
+                        <th style="text-align: center;">Exams</th>
                         <th style="width: 80px; text-align: center;">Actions</th>
                     </tr>
                 </thead>
@@ -634,6 +636,10 @@ if (file_exists($statsFile)) {
                     ? `<span class="bg-slate-100 text-slate-700 py-1 px-3 rounded-md text-xs font-bold border border-slate-200 shadow-sm">${user.batch}</span>`
                     : `<span class="text-slate-400">-</span>`;
 
+                const avgScore = user.avg_score ? parseFloat(user.avg_score).toFixed(1) : '-';
+                const examsTaken = user.exams_taken || 0;
+                const scoreColor = user.avg_score >= 75 ? 'text-emerald-600' : (user.avg_score < 50 ? 'text-red-600' : 'text-slate-600');
+
                 tr.innerHTML = `
                     <td><input type="checkbox" value="${user.id}" class="row-checkbox rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" ${isChecked}></td>
                     <td class="text-slate-500 font-mono text-xs" title="Database ID: ${user.id}">#${serialNumber}</td>
@@ -641,11 +647,14 @@ if (file_exists($statsFile)) {
                     <td class="text-slate-500">${user.email}</td>
                     <td>${batchBadge}</td>
                     <td class="text-slate-600 font-medium">${getYearLabel(user.year)}</td>
+                    <td style="text-align: center;" class="font-bold ${scoreColor}">${avgScore}${avgScore !== '-' ? '%' : ''}</td>
+                    <td style="text-align: center;" class="font-medium text-slate-600">${examsTaken}</td>
                     <td style="text-align: center;">
                         <div class="kebab-menu">
                             <button onclick="toggleMenu(event, this)" class="kebab-button"><i class="ph-bold ph-dots-three-vertical"></i></button>
                             <div class="kebab-dropdown">
                                 <button onclick='openEditModal(${JSON.stringify(user).replace(/'/g, "&#39;")})' class="kebab-item"><i class="ph-bold ph-pencil-simple mr-2"></i> Edit Student</button>
+                                <a href="results_history.php?user_id=${user.id}" class="kebab-item"><i class="ph-bold ph-chart-line-up mr-2"></i> View History</a>
                                 ${user.batch ? `<button onclick="singleRemoveBatch(${user.id})" class="kebab-item"><i class="ph-bold ph-minus-circle mr-2"></i> Remove Batch</button>` : ''}
                             </div>
                         </div>
